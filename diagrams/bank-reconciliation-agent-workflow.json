@@ -1,0 +1,31 @@
+{
+  "title": "bank reconciliation: before and after",
+  "before": {
+    "label": "today: manual",
+    "total": "≈ 1.15 min of staff time per statement line (blended)",
+    "steps": [
+      { "actor": "Treasury analyst", "task": "Download statements from each bank portal and import them into the ERP", "minutes": 0.05 },
+      { "actor": "Accountant", "task": "Run the ERP auto-match and check the proposed matches", "minutes": 0.10 },
+      { "actor": "AR accountant", "task": "Identify the customer behind unmatched receipts from narratives and remittance emails", "minutes": 0.45 },
+      { "actor": "AP accountant", "task": "Trace unmatched payments, bank charges and FX differences", "minutes": 0.25 },
+      { "actor": "Accountant", "task": "Post journals for bank charges, interest and FX adjustments", "minutes": 0.10 },
+      { "actor": "GL accountant", "task": "Pair intercompany transfers across entities and banks", "minutes": 0.10 },
+      { "actor": "Accountant", "task": "Prepare the reconciliation statement and age the reconciling items", "minutes": 0.08 },
+      { "actor": "Finance manager", "task": "Review and sign off each account's reconciliation", "minutes": 0.02 }
+    ]
+  },
+  "after": {
+    "label": "agent workflow",
+    "total": "≈ 0.24 min of human time per statement line (blended)",
+    "steps": [
+      { "agent": "Statement intake", "kind": "system", "task": "Pull CAMT.053 or MT940 files by host-to-host; OCR the few PDF statements" },
+      { "agent": "Rules matcher", "kind": "system", "task": "Match on reference, amount and date window; pair intercompany legs; book fees by rule" },
+      { "agent": "Classifier agent", "model": "Haiku 5.5", "kind": "agent", "task": "Label each unmatched line by type and likely counterparty from the bank narrative" },
+      { "agent": "Remittance reader", "model": "Sonnet 5.5", "kind": "agent", "task": "Read remittance advices from the AR inbox into invoice numbers and amounts" },
+      { "agent": "Match investigator", "model": "Sonnet 5.5", "kind": "agent", "task": "Search open items read-only and propose a match for partial, bundled or short payments" },
+      { "agent": "Exception reviewer", "model": "Opus 5.5", "kind": "agent", "task": "Rule on what is left: write-off, FX difference, wrong entity, or ask a person" },
+      { "agent": "AR accountant", "kind": "human", "task": "Approve low-confidence or large matches and every proposed write-off" },
+      { "agent": "Finance manager", "kind": "human", "task": "Sign off each account's reconciliation and the drafted memo" }
+    ]
+  }
+}
