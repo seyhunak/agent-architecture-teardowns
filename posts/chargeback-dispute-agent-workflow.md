@@ -11,7 +11,7 @@ tags: [agent-architecture, payments, chargeback-disputes, api-costs]
 
 Chargeback representment is a deadline job done by hand. A dispute lands in the PSP's portal with a reason code, a cardholder claim and a clock. Someone has to gather the evidence, decide whether to fight, and upload a response pack before the window closes. Miss it and the dispute is lost.
 
-The merchant here is a mid-sized US e-commerce business selling physical goods through one or two PSPs (Stripe, Adyen, Checkout.com or Braintree). It receives about 4,000 disputes a month across Visa, Mastercard and Amex. When the analysts' queue gets long, they accept cases they could have won.
+The merchant here is a mid-sized US e-commerce business selling physical goods through one or two payment service providers (PSPs). It receives about 4,000 disputes a month across the major card networks. When the analysts' queue gets long, they accept cases they could have won.
 
 Most of the work is fetching records, which is plain code. The models read claims and email threads, weigh grey cases and write rebuttals.
 
@@ -36,7 +36,7 @@ The merchant here is a composite: the volumes are typical for the segment, and e
 
 These are blended averages. At 4,000 disputes that is about 1,533 hours a month, or nearly ten full-time analysts. I assume the team fights about 40% of disputes today.
 
-The time goes into lookups across the PSP portal, the order management system, carrier tracking, the helpdesk (Zendesk, Gorgias or Freshdesk) and the refund ledger. The errors come from there too. Each reason-code family wants different evidence, and a pack that answers the wrong claim loses. A refund issued last week gets missed, so the merchant fights a dispute it already paid. The customer's "it arrived, thanks" email sits in a thread nobody searched. And the processor's deadline is shorter than the network's, so cases expire in the queue.
+The time goes into lookups across the PSP portal, the order management system, carrier tracking, the helpdesk and the refund ledger. The errors come from there too. Each reason-code family wants different evidence, and a pack that answers the wrong claim loses. A refund issued last week gets missed, so the merchant fights a dispute it already paid. The customer's "it arrived, thanks" email sits in a thread nobody searched. And the processor's deadline is shorter than the network's, so cases expire in the queue.
 
 ## the agent architecture
 
@@ -55,7 +55,7 @@ The PSP sends a webhook per dispute. Code fetches it, maps the network reason co
 
 ### evidence collector (deterministic)
 
-Code calls each system read-only: the order from the OMS (items, addresses, IP, device ID where captured), the PSP payment record (AVS and CVV results, 3-D Secure outcome, risk score), tracking and proof of delivery from the carrier's tracking API, helpdesk threads by email and order number, refunds and credits, and the customer's earlier undisputed orders. That matters because Visa's dispute rules, including Compelling Evidence 3.0 for some card-absent fraud disputes, can count earlier undisputed transactions with matching IP or device as evidence.
+Code calls each system read-only: the order from the OMS (items, addresses, IP, device ID where captured), the PSP payment record (AVS and CVV results, 3-D Secure outcome, risk score), tracking and proof of delivery from the carrier's tracking API, helpdesk threads by email and order number, refunds and credits, and the customer's earlier undisputed orders. That matters because some networks' dispute rules, including compelling-evidence provisions for some card-absent fraud disputes, can count earlier undisputed transactions with matching IP or device as evidence.
 
 The agents see the PSP's payment token, the last four digits, the card brand and the check results, never a full PAN. That keeps them out of PCI DSS cardholder-data scope, though your QSA should confirm the boundary.
 
@@ -74,7 +74,7 @@ About 40% of disputes are settled without a model. It accepts when the amount is
 
 - **Job:** decide accept or fight on what the rules cannot settle, and say why.
 - **Model:** Opus 5.5. This is the judgement step. A wrong call either wastes a fight or gives away a winnable case.
-- **Inputs:** the claim, the evidence record, the summariser's facts, and a cached policy: the cost-to-fight floor, the evidence each claim family needs under Visa's rules and Mastercard's chargeback guide, and customer-level rules.
+- **Inputs:** the claim, the evidence record, the summariser's facts, and a cached policy: the cost-to-fight floor, the evidence each claim family needs under each card network's dispute rules, and customer-level rules.
 - **Outputs:** accept or fight, the evidence that carries the case, what is missing, and a confidence score. No tools.
 - **Guardrails:** it cannot submit or accept anything. Below 0.75 confidence the case goes to the analyst.
 

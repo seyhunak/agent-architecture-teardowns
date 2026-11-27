@@ -35,7 +35,7 @@ The group here is a composite: the volumes are typical for a mid-sized UAE tradi
 
 These are blended averages across all 45,000 lines. A line the auto-match takes costs a few seconds of checking. An unmatched receipt costs five to ten minutes of searching, and those are about one line in five. At 45,000 lines that is about 863 hours a month, or five to six people, and most of it lands in the five working days after month end.
 
-The time goes into the gap between what the bank says and what the ERP (SAP, Oracle, Dynamics 365 or NetSuite) knows. Bank narratives are truncated and inconsistent across banks. Customers pay several invoices at once, net off a credit note, or lose a bank charge on the way. Remittance advices arrive in a shared inbox as PDFs or plain emails, if they arrive at all. The errors come from the same place: a receipt applied to the wrong customer, an FX difference parked in suspense, an intercompany leg left open across a month end.
+The time goes into the gap between what the bank says and what the ERP knows. Bank narratives are truncated and inconsistent across banks. Customers pay several invoices at once, net off a credit note, or lose a bank charge on the way. Remittance advices arrive in a shared inbox as PDFs or plain emails, if they arrive at all. The errors come from the same place: a receipt applied to the wrong customer, an FX difference parked in suspense, an intercompany leg left open across a month end.
 
 ## the agent architecture
 
@@ -45,7 +45,7 @@ Statement parsing, the rules matcher, intercompany pairing, fee and interest jou
 
 ### statement intake (deterministic)
 
-Where the bank offers it, statements arrive as ISO 20022 CAMT.053 or SWIFT MT940 files by host-to-host or SFTP, daily. Most large UAE banks offer one or both for corporate accounts; some smaller relationships still mean a portal export or a PDF. Files are parsed into one canonical line: account, value date, amount, currency, bank reference, end-to-end ID and narrative. PDFs go through an OCR service (Azure Document Intelligence, AWS Textract or Google Document AI). Opening and closing balances must tie to the previous day's file, or the whole file is held.
+Where the bank offers it, statements arrive as ISO 20022 CAMT.053 or MT940 files by host-to-host or SFTP, daily. Most large UAE banks offer one or both for corporate accounts; some smaller relationships still mean a portal export or a PDF. Files are parsed into one canonical line: account, value date, amount, currency, bank reference, end-to-end ID and narrative. PDFs go through a cloud OCR service. Opening and closing balances must tie to the previous day's file, or the whole file is held.
 
 ### rules matcher (deterministic)
 

@@ -11,7 +11,7 @@ tags: [agent-architecture, insurance, underwriting, api-costs]
 
 Every commercial property underwriter knows the inbox. Brokers send submissions by email: a cover note, a schedule of values in whatever spreadsheet layout their client uses, five years of loss runs, a survey report, sometimes a 40-page presentation. Most of it has to be re-keyed before anyone can say whether the risk is even one the firm writes. Meanwhile the broker has sent the same risk to six other markets, and the first sensible answer wins.
 
-The firm here is a London managing general agent writing commercial property on a Lloyd's binder. It receives about 1,200 submissions a month, roughly 55 a working day. About a fifth are outside its classes and could be declined in a minute, if someone read them. The rest wait in a queue behind the re-keying, and a good risk can sit for three days before an underwriter opens it.
+The firm here is a London managing general agent writing commercial property under a delegated-authority binder. It receives about 1,200 submissions a month, roughly 55 a working day. About a fifth are outside its classes and could be declined in a minute, if someone read them. The rest wait in a queue behind the re-keying, and a good risk can sit for three days before an underwriter opens it.
 
 The redesign doesn't price risks or bind anything. It gets every submission to an underwriter's desk the same day, clean, with a recommendation and the evidence behind it. Pricing and negotiation stay where they are and are left out of both sides of the sums below.
 
@@ -44,7 +44,7 @@ Intake, clearance, sanctions screening, geocoding, the catastrophe model call an
 
 ### submission intake (deterministic)
 
-A service reads the submissions mailbox, splits each email into its attachments, converts spreadsheets to a normalised table and sends PDFs through an OCR service (Azure Document Intelligence, AWS Textract or Google Document AI). Each submission gets an ID in the submission register, and the broker gets an automatic acknowledgement with that reference.
+A service reads the submissions mailbox, splits each email into its attachments, converts spreadsheets to a normalised table and sends PDFs through a cloud OCR service. Each submission gets an ID in the submission register, and the broker gets an automatic acknowledgement with that reference.
 
 ### classifier agent
 
@@ -66,7 +66,7 @@ Code fuzzy-matches the insured's name and main address against open submissions 
 
 ### exposure (deterministic)
 
-Code geocodes each location and calls the firm's catastrophe model (Moody's RMS or Verisk) for flood, windstorm and earthquake scores and modelled losses. Locations that don't geocode to street level go to the exposure analyst. This step has no model call: the numbers must come from the licensed model, not from a language model's estimate.
+Code geocodes each location and calls the firm's licensed catastrophe model for flood, windstorm and earthquake scores and modelled losses. Locations that don't geocode to street level go to the exposure analyst. This step has no model call: the numbers must come from the licensed model, not from a language model's estimate.
 
 ### document reader agent
 
@@ -96,7 +96,7 @@ Code geocodes each location and calls the firm's catastrophe model (Moody's RMS 
 - **Exposure analyst:** resolves locations that didn't geocode and any risk in an aggregate zone near its limit.
 - **Compliance:** clears every possible sanctions match.
 
-Lloyd's expects a managing agent to oversee what its coverholders do under a binder, so every recommendation, the guideline version it used and the underwriter's decision are logged. Loss runs and surveys can hold personal data, which UK GDPR covers. The EU AI Act's insurance category for high-risk systems covers risk assessment and pricing for people in life and health insurance, so commercial property triage looks outside it; check with counsel if you write EU risks.
+The insurers behind the binder expect to oversee what the MGA does under their authority, so every recommendation, the guideline version it used and the underwriter's decision are logged. Loss runs and surveys can hold personal data, which UK GDPR covers. The EU AI Act's insurance category for high-risk systems covers risk assessment and pricing for people in life and health insurance, so commercial property triage looks outside it; check with counsel if you write EU risks.
 
 ## the exact flow
 

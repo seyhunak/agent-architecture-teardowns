@@ -64,7 +64,7 @@ A service watches the claims inbox, the web form endpoint and the call-centre CR
 
 ### policy lookup (deterministic code)
 
-An API call to the policy administration system (Guidewire, Duck Creek or an in-house platform, depending on the insurer) fetches the policy as it stood on the loss date: schedule, endorsements, excess, named drivers, sums insured, and the policyholder's claim history. If no policy matches, the claim stops and goes to a person. No model guesses which policy a claim belongs to.
+An API call to the policy administration system (a commercial core insurance platform or an in-house one, depending on the insurer) fetches the policy as it stood on the loss date: schedule, endorsements, excess, named drivers, sums insured, and the policyholder's claim history. If no policy matches, the claim stops and goes to a person. No model guesses which policy a claim belongs to.
 
 ### coverage-check agent
 

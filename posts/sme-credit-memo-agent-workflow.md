@@ -33,11 +33,11 @@ The bank here is a composite: the volumes are typical for a US commercial bank o
 | Review the memo, send back edits, sign off | Credit manager | 60 |
 | **total** | | **810** |
 
-Most of the time goes into two places: spreading and writing. Spreading is slow because SME financials are inconsistent. One borrower sends CPA-reviewed statements, the next sends a QuickBooks export, a third sends only tax returns, and the analyst maps each line into the bank's chart of accounts by hand. The errors start there too. A transposed figure or a missed add-back for owner compensation flows straight into the debt service coverage ratio, and nobody re-checks it once the memo is written. The memo itself is mostly restating numbers that already exist, which is exactly why analysts find it tedious and why copy-paste errors between the spread and the memo are common.
+Most of the time goes into two places: spreading and writing. Spreading is slow because SME financials are inconsistent. One borrower sends CPA-reviewed statements, the next sends an accounting-software export, a third sends only tax returns, and the analyst maps each line into the bank's chart of accounts by hand. The errors start there too. A transposed figure or a missed add-back for owner compensation flows straight into the debt service coverage ratio, and nobody re-checks it once the memo is written. The memo itself is mostly restating numbers that already exist, which is exactly why analysts find it tedious and why copy-paste errors between the spread and the memo are common.
 
 ## the agent architecture
 
-The pattern is a pipeline with one human gate in the middle. I chose a pipeline over an orchestrator because the work has a fixed order: you cannot judge credit risk before the spread is right, and you cannot write the memo before the risk analysis exists. Each stage writes a typed record into the loan origination system (nCino, Baker Hill or similar), so any stage can be rerun on its own.
+The pattern is a pipeline with one human gate in the middle. I chose a pipeline over an orchestrator because the work has a fixed order: you cannot judge credit risk before the spread is right, and you cannot write the memo before the risk analysis exists. Each stage writes a typed record into the loan origination system, so any stage can be rerun on its own.
 
 Four steps are plain code, not an LLM: OCR, ratio calculation, sanctions screening and bureau pulls. Anything that is arithmetic or a lookup against an authoritative source stays deterministic.
 
@@ -46,7 +46,7 @@ Four steps are plain code, not an LLM: OCR, ratio calculation, sanctions screeni
 - **Job:** label each document in the package (balance sheet, income statement, Form 1120-S, Schedule K-1, personal financial statement, bank statement, lease, debt schedule) and its period, then produce a missing-items list for the relationship manager.
 - **Model:** Haiku 5.5. This is classification over short page text. A smaller model is accurate enough and costs a fraction of a cent per document.
 - **Inputs:** OCR text of the first two pages of each of about 40 documents, plus a cached 2,000-token system prompt with the bank's document taxonomy.
-- **Outputs and tools:** a document index in the origination system and a checklist message to the RM. OCR runs before it, through a document AI service such as AWS Textract or Azure Document Intelligence.
+- **Outputs and tools:** a document index in the origination system and a checklist message to the RM. OCR runs before it, through a cloud document AI service.
 - **Guardrails:** any document classified below 0.85 confidence goes to a human index queue. The agent cannot request documents from the borrower directly; the RM does that.
 
 ### spreading extractor
@@ -54,7 +54,7 @@ Four steps are plain code, not an LLM: OCR, ratio calculation, sanctions screeni
 - **Job:** spread three years of financial statements and tax returns into the bank's template, with a page and line citation on every figure. It also proposes normalising adjustments (owner compensation above market, one-off items) but marks them as proposals.
 - **Model:** Sonnet 5.5. Extraction from messy tables with judgement about line mapping is Sonnet's tier.
 - **Inputs:** six calls per application (three statements, three tax returns), each about 12,000 tokens of OCR text plus a cached 6,000-token mapping guide.
-- **Outputs and tools:** a structured spread written to the spreading tool through its import API or file import (Moody's CreditLens, Abrigo or the origination system's spreading module, depending on what the bank runs).
+- **Outputs and tools:** a structured spread written to the spreading tool through its import API or file import (a commercial spreading tool or the origination system's spreading module, depending on what the bank runs).
 - **Guardrails:** code checks that the balance sheet balances, that subtotals foot, and that tax return revenue is within 5% of statement revenue. Any failure blocks the file at the analyst gate. Proposed adjustments are never applied until the analyst accepts them.
 
 ### bank statement analyst
@@ -67,7 +67,7 @@ Four steps are plain code, not an LLM: OCR, ratio calculation, sanctions screeni
 
 ### ratios, KYC and bureau (deterministic)
 
-DSCR, leverage, liquidity and global cash flow are computed in code from the analyst-approved spread, using the bank's own formulas. The same step calls the bank's existing KYC and sanctions screening vendor (OFAC and other lists), pulls business bureau data (Experian Business, Equifax or Dun & Bradstreet) and personal bureau reports on guarantors, and, where the bank uses it, orders tax transcripts through IRS Form 4506-C. No model touches these numbers. A potential sanctions match stops the file and routes it to the BSA/AML team, not to the credit analyst.
+DSCR, leverage, liquidity and global cash flow are computed in code from the analyst-approved spread, using the bank's own formulas. The same step calls the bank's existing KYC and sanctions screening vendor (OFAC and other lists), pulls business credit bureau data and personal bureau reports on guarantors, and, where the bank uses it, orders tax transcripts through IRS Form 4506-C. No model touches these numbers. A potential sanctions match stops the file and routes it to the BSA/AML team, not to the credit analyst.
 
 ### risk analyst agent
 

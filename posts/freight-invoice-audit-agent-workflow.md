@@ -35,7 +35,7 @@ The firm here is a composite: the volumes are typical for the segment, and every
 
 These are blended averages. A clean EDI invoice takes two minutes; an ocean invoice with demurrage and chassis charges can take twenty. The dispute line is about 6% of invoices at 25 minutes each, spread across all of them. At 25,000 invoices that is about 3,333 hours a month, or 20 people. Few teams have 20 people for this, so they audit the big invoices and wave the small ones through. That is where the leakage lives.
 
-The time goes into lookups across the TMS (Oracle OTM, Blue Yonder, MercuryGate or similar), the contract files, and the ERP (SAP, Oracle, NetSuite or Dynamics). The errors come from the same place: fuel surcharges depend on a weekly diesel index, accessorial rules sit in tariff PDFs, duplicates slip through when one invoice arrives by EDI and by email, and disputes stall because building the evidence takes longer than the clerk has.
+The time goes into lookups across the transport management system (TMS), the contract files, and the ERP. The errors come from the same place: fuel surcharges depend on a weekly diesel index, accessorial rules sit in tariff PDFs, duplicates slip through when one invoice arrives by EDI and by email, and disputes stall because building the evidence takes longer than the clerk has.
 
 ## the agent architecture
 
@@ -45,7 +45,7 @@ EDI parsing, portal mapping, OCR, re-rating, fuel calculation, duplicate detecti
 
 ### intake (deterministic)
 
-EDI 210s come from the VAN or AS2 and go through a standard X12 parser. Portal exports arrive by SFTP or API and are mapped per carrier. PDFs are run through an OCR service (AWS Textract, Azure Document Intelligence or Google Document AI). About 45% of invoices are EDI, 20% portal CSV and 35% PDF. Only the PDFs touch an LLM before rating.
+EDI 210s come from the VAN or AS2 and go through a standard X12 parser. Portal exports arrive by SFTP or API and are mapped per carrier. PDFs are run through a cloud OCR service. About 45% of invoices are EDI, 20% portal CSV and 35% PDF. Only the PDFs touch an LLM before rating.
 
 ### classifier agent
 

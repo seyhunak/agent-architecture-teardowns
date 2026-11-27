@@ -45,7 +45,7 @@ Intake, segmentation, the missing-clause check, quote verification, the approval
 
 ### intake and clause segmenter (deterministic)
 
-Requests come in through the CLM (Ironclad, DocuSign CLM, Agiloft or similar) from a sales or procurement intake form, which carries the deal context: annual contract value, the product, whether personal data is processed and where. Code converts Word and PDF files to text with their numbering, runs scanned PDFs through OCR, and splits the contract into clauses by numbering and headings. It builds a definitions map and a cross-reference map, so every clause travels with the defined terms and clauses it relies on. If the document is the company's own template returned with edits, code diffs it against the template and only the changed clauses go forward.
+Requests come in through the contract lifecycle management system (CLM) from a sales or procurement intake form, which carries the deal context: annual contract value, the product, whether personal data is processed and where. Code converts .docx and PDF files to text with their numbering, runs scanned PDFs through OCR, and splits the contract into clauses by numbering and headings. It builds a definitions map and a cross-reference map, so every clause travels with the defined terms and clauses it relies on. If the document is the company's own template returned with edits, code diffs it against the template and only the changed clauses go forward.
 
 ### clause classifier agent
 
@@ -68,7 +68,7 @@ Requests come in through the CLM (Ironclad, DocuSign CLM, Agiloft or similar) fr
 - **Model:** two tiers. Sonnet 5.5 for standard deviations, where the clause library holds approved fallback wording and the job is to fit it into the counterparty's drafting. Opus 5.5 for limitation of liability, indemnity, IP and data protection, where the fallback has to work with the counterparty's definitions, caps and carve-outs, and a drafting slip can leave the company exposed without a cap.
 - **Inputs:** the deviating clause, its definitions, the verdict, the playbook position and the clause library as a cached prefix. For DPAs, the Opus drafter also gets a checklist of the processor terms GDPR Article 28(3) requires (the UK GDPR carries the same article), the company's sub-processor and international transfer positions, and the security schedule.
 - **Outputs:** replacement text, a one-line external comment, an internal note on why, and a flag if the fix touches another clause.
-- **Guardrails:** the drafter writes instructions, not documents. Code applies them to the Word file as tracked changes, and any instruction that does not apply cleanly to the source text is retried once, then left for the lawyer. Every defined term in the new text must exist in the contract or be defined in the change. The drafter can't move a position past the lawyer's authority; anything that would is drafted as a proposal and marked for approval.
+- **Guardrails:** the drafter writes instructions, not documents. Code applies them to the .docx file as tracked changes, and any instruction that does not apply cleanly to the source text is retried once, then left for the lawyer. Every defined term in the new text must exist in the contract or be defined in the change. The drafter can't move a position past the lawyer's authority; anything that would is drafted as a proposal and marked for approval.
 
 ### risk summariser agent
 

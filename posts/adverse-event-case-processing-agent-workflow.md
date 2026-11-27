@@ -48,7 +48,7 @@ Intake, the receipt timestamp, the duplicate candidate search, MedDRA code verif
 
 ### intake and clock (deterministic)
 
-Code ingests every channel into the safety database (Argus, ArisGlobal LifeSphere, Veeva Vault Safety or similar): CRM records from the call centre, a monitored PV mailbox, literature hits and partner E2B(R3) XML, which code parses field by field. Scans and PDFs go through OCR. The receipt timestamp is when the source first reached any company system, not when someone opened it. It is the default day zero, and only a person can move it.
+Code ingests every channel into the safety database (whichever commercial or in-house system the company runs): CRM records from the call centre, a monitored PV mailbox, literature hits and partner E2B(R3) XML, which code parses field by field. Scans and PDFs go through OCR. The receipt timestamp is when the source first reached any company system, not when someone opened it. It is the default day zero, and only a person can move it.
 
 Literature covered by EMA's Medical Literature Monitoring service is entered into EudraVigilance by EMA, so code drops those hits using a substance list you maintain.
 

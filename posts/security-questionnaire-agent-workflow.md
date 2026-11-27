@@ -9,7 +9,7 @@ tags: [agent-architecture, b2b-saas, security-questionnaires, api-costs]
 
 > Also published at https://seyhunakyurek.com/blog/security-questionnaire-agent-workflow
 
-Every enterprise deal at a B2B SaaS vendor reaches the same gate. The buyer's security team sends a questionnaire: a SIG Lite or SIG Core workbook, a CAIQ, a custom Excel file, a supplier portal, or the security section of an RFP in Word. It has 100 to 400 questions, and the deal waits until it comes back.
+Every enterprise deal at a B2B SaaS vendor reaches the same gate. The buyer's security team sends a questionnaire: a standard industry questionnaire workbook (short or long form), a cloud-controls questionnaire, a custom spreadsheet, a supplier portal, or the security section of an RFP in a .docx file. It has 100 to 400 questions, and the deal waits until it comes back.
 
 The vendor here sells a mid-market SaaS product to US and European companies. It receives about 80 questionnaires a month, averaging 220 questions each. Security and GRC engineers answer them with help from sales engineers, engineering owners and, for the awkward ones, legal. Most questions have been answered before. Finding the old answer, checking it is still true, and getting the right person to approve the new ones is where the week goes.
 
@@ -46,7 +46,7 @@ The part that matters most is not a model. It is the **approved answer library**
 
 ### intake parser (deterministic)
 
-Code reads the file. For Excel it finds the question and answer columns, section headers, merged cells, hidden rows and data-validation dropdowns, and records the cell address for every answer. Word files are read table by table. Supplier portals vary; where the portal offers a spreadsheet export the parser takes that, and otherwise a sales engineer pastes the questions into a sheet. The output is one record per question: text, section, cell address, answer type (yes/no/N/A, free text, dropdown, evidence request) and allowed values.
+Code reads the file. For spreadsheets it finds the question and answer columns, section headers, merged cells, hidden rows and data-validation dropdowns, and records the cell address for every answer. .docx files are read table by table. Supplier portals vary; where the portal offers a spreadsheet export the parser takes that, and otherwise a sales engineer pastes the questions into a sheet. The output is one record per question: text, section, cell address, answer type (yes/no/N/A, free text, dropdown, evidence request) and allowed values.
 
 If the parser can't find a consistent question column, or hidden rows contain text, the questionnaire stops and goes to a person.
 
@@ -150,7 +150,7 @@ The $95 is an assumed fully loaded US rate, blended across security and GRC engi
 
 ## how you know it works
 
-Build a golden set from 40 completed questionnaires, about 8,000 questions, with the answers that were actually approved and sent. Spread it across SIG Lite, SIG Core, CAIQ, custom spreadsheets and Word RFPs. Add 300 seeded traps: stale facts, contradictions planted across sections, roadmap questions, commitment questions, and hidden rows. Two GRC engineers grade a sample of drafts independently.
+Build a golden set from 40 completed questionnaires, about 8,000 questions, with the answers that were actually approved and sent. Spread it across the standard industry questionnaires (short and long form), cloud-controls questionnaires, custom spreadsheets and .docx RFPs. Add 300 seeded traps: stale facts, contradictions planted across sections, roadmap questions, commitment questions, and hidden rows. Two GRC engineers grade a sample of drafts independently.
 
 The bar for go-live:
 
@@ -168,13 +168,13 @@ Owner edits feed the golden set monthly, and the edit rate per domain shows whic
 
 - **Week 1:** collect the last year's questionnaires and the current answer sources; name an owner per domain; agree the commitment rules with legal.
 - **Week 2:** build the library: dedupe past answers into canonical entries, attach sources, owners and review dates. This is the slowest week and the most valuable.
-- **Week 3:** intake parser and export for SIG, CAIQ and custom Excel, tested round trip with no LLM.
+- **Week 3:** intake parser and export for the standard questionnaires and custom spreadsheets, tested round trip with no LLM.
 - **Week 4:** classifier and matcher, tuned on the golden set.
 - **Week 5:** drafter and research agent with read-only tools over policies and evidence.
 - **Week 6:** consistency reviewer and the review screen; go through every golden-set flag with the GRC lead.
 - **Week 7:** shadow mode: the team answers live questionnaires as usual, and the system drafts the same ones for comparison.
 - **Week 8:** live for standard formats, every answer approved by an owner.
-- **Week 9:** move to the flagged-only review once accuracy holds at the bar for two weeks; add Word RFPs and portal exports.
+- **Week 9:** move to the flagged-only review once accuracy holds at the bar for two weeks; add .docx RFPs and portal exports.
 - **Week 10:** handover: runbook, library review cadence, monthly golden-set runs.
 
 ## run your own numbers

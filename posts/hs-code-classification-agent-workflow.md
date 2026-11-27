@@ -45,7 +45,7 @@ Intake, OCR, de-duplication against the product master, candidate retrieval, the
 
 ### intake (deterministic)
 
-Clients send product lists as spreadsheets or ERP exports, with spec sheets and photos as PDFs. Intake maps each client's columns to a canonical line, runs PDFs through an OCR service (AWS Textract, Azure Document Intelligence or Google Document AI), and drops SKUs already in the product master. A supplier's HS code is kept only as a labelled hint.
+Clients send product lists as spreadsheets or ERP exports, with spec sheets and photos as PDFs. Intake maps each client's columns to a canonical line, runs PDFs through a cloud OCR service, and drops SKUs already in the product master. A supplier's HS code is kept only as a labelled hint.
 
 ### spec extractor agent
 

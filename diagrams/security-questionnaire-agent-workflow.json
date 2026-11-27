@@ -19,7 +19,7 @@
     "label": "agent workflow",
     "total": "≈ 2 h 50 min of human time per questionnaire",
     "steps": [
-      { "agent": "Intake parser", "kind": "system", "task": "Parse the spreadsheet, Word file or portal export into questions with cell addresses and answer types" },
+      { "agent": "Intake parser", "kind": "system", "task": "Parse the spreadsheet, .docx file or portal export into questions with cell addresses and answer types" },
       { "agent": "Question classifier", "model": "Haiku 5.5", "kind": "agent", "task": "Tag each question by control domain and answer type; flag anything that touches a commitment" },
       { "agent": "Library matcher", "kind": "system", "task": "Search the approved answer library; reuse in-date, high-similarity matches verbatim" },
       { "agent": "Research agent", "model": "Sonnet 5.5", "kind": "agent", "task": "Search policies, audit reports and the trust centre for questions with no library candidate" },

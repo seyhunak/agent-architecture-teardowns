@@ -86,5 +86,5 @@ The Batch API takes 50% off every token class. Thinking tokens bill as output; i
 - Plain, direct, first person. Short sentences. Sentence case in body copy, lowercase headings.
 - No hype words: revolutionary, game-changer, unlock, seamless, leverage, cutting-edge.
 - No emoji. No em-dash chains.
-- Name real, widely used systems generically or by category (for example "the property management system (Yardi, MRI or AppFolio)"). Don't claim integrations that don't exist.
+- Never name a real company, client, vendor or product. Describe systems by category only: "the property management system", "the ERP", "a cloud OCR service", "the card networks", "the firm's licensed catastrophe model". The firm in each post is "a company", "a bank", "an MGA". Laws, regulators, public bodies and open standards (GDPR, the EU AI Act, FATF, ISO 20022, X12, HL7 FHIR, MedDRA) may be named. The one product the series is about, the Claude API and its models, stays named. Don't claim integrations that don't exist.
 - Regulatory mentions must be accurate and hedged. Name the regulation (for example HIPAA, GDPR, the EU AI Act, or CMS-0057-F for US prior authorization) only where you are confident it applies.

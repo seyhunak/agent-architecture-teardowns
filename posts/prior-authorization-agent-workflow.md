@@ -45,7 +45,7 @@ Four of the nine steps are deterministic code, not an LLM: intake, evidence gath
 
 ### order intake (deterministic code)
 
-It listens for new orders from the EHR (Epic, athenahealth or ModMed are common in orthopaedics) over the practice's existing HL7 feed or FHIR API. It runs eligibility through the clearinghouse (X12 270/271) and looks the CPT code up in a payer auth table a coordinator maintains. Output: an order record with payer, plan, codes and a rules-table verdict.
+It listens for new orders from the EHR over the practice's existing HL7 feed or FHIR API. It runs eligibility through the clearinghouse (X12 270/271) and looks the CPT code up in a payer auth table a coordinator maintains. Output: an order record with payer, plan, codes and a rules-table verdict.
 
 ### requirement router (Haiku 5.5)
 
@@ -71,7 +71,7 @@ It turns the signed summary into what the payer wants: a portal's clinical quest
 
 ### submitter (deterministic code)
 
-It submits through the channel each payer supports: a portal (often a multi-payer portal such as Availity, or the payer's own), a HIPAA-eligible fax service, or the X12 278 where the clearinghouse supports it. Portal submission is browser automation, which breaks when portals change, so any failure goes to a coordinator with a screenshot instead of a blind retry.
+It submits through the channel each payer supports: a portal (often a multi-payer portal, or the payer's own), a HIPAA-eligible fax service, or the X12 278 where the clearinghouse supports it. Portal submission is browser automation, which breaks when portals change, so any failure goes to a coordinator with a screenshot instead of a blind retry.
 
 ### status reader (Haiku 5.5)
 

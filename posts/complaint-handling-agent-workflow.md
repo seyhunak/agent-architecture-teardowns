@@ -40,7 +40,7 @@ The time goes into retrieval: the core banking system for statements, the card s
 
 ## the agent architecture
 
-The pattern is a router in front of a fixed pipeline. Every complaint goes through intake, classification, the clock and evidence gathering in order, because nobody should reason about a complaint before the evidence exists. Simple complaints (about 60%, such as a duplicated fee) get their recommendation from the evidence gatherer. Standard (30%) and complex ones (10%: vulnerable customers, high values, legal threats, repeat complaints) go to a stronger model. Each stage writes a typed record to the complaints system (Salesforce Financial Services Cloud, Microsoft Dynamics, Pega or in-house), so any stage can be rerun on its own.
+The pattern is a router in front of a fixed pipeline. Every complaint goes through intake, classification, the clock and evidence gathering in order, because nobody should reason about a complaint before the evidence exists. Simple complaints (about 60%, such as a duplicated fee) get their recommendation from the evidence gatherer. Standard (30%) and complex ones (10%: vulnerable customers, high values, legal threats, repeat complaints) go to a stronger model. Each stage writes a typed record to the complaints system (a CRM-based case tool or in-house), so any stage can be rerun on its own.
 
 Intake, customer matching, the regulatory clock, redress calculations and the regulatory return are plain code, not an LLM.
 
@@ -64,7 +64,7 @@ The Central Bank of the UAE's Consumer Protection Regulation and its accompanyin
 
 - **Job:** collect the facts the complaint turns on, and write an evidence pack where every statement cites a transaction ID, a CRM contact, a call note or a document.
 - **Model:** Sonnet 5.5, running a tool-calling loop. Deciding which system to query next, based on what the last query showed, is the part a template can't do.
-- **Tools (read-only):** core banking (Temenos, Finastra or Oracle FLEXCUBE) for statements and account events; the card management system for authorisations, reversals and dispute status; the CRM for earlier contacts and complaints; the call recording platform's transcripts; the product terms and fee schedule in force on the transaction date. About five turns per complaint.
+- **Tools (read-only):** core banking for statements and account events; the card management system for authorisations, reversals and dispute status; the CRM for earlier contacts and complaints; the call recording platform's transcripts; the product terms and fee schedule in force on the transaction date. About five turns per complaint.
 - **Outputs:** the evidence pack, the facts it couldn't find, and for the simple lane a recommendation (uphold, partly uphold, not uphold) with a confidence score.
 - **Guardrails:** no write tools; it can't reverse a fee, raise a chargeback or contact anyone. A simple-lane recommendation below 0.85 confidence is promoted to the outcome recommender, about 5% of simple complaints.
 

@@ -82,7 +82,7 @@ Its job is to doubt the extractor. It sees each field next to the clause it cite
 
 The **validator** is code. It recomputes every rent step from the base rent and escalation rule, checks that dates are in order and option notice windows fall inside the term, and compares square footage and pro-rata share with the unit and building records. These checks have one right answer, so no model does them.
 
-The **writer** is code. After a person approves, it posts the abstract to the property management system (Yardi, MRI or AppFolio, through whatever API or import format the firm's version supports), creates critical-date reminders and attaches the citation record to the lease file.
+The **writer** is code. After a person approves, it posts the abstract to the property management system (through whatever API or import format the firm's version supports), creates critical-date reminders and attaches the citation record to the lease file.
 
 The **summary agent** is a Haiku 5.5 call that writes a one-page plain-language summary for the asset manager. Nobody needs it within the hour, so it runs overnight through the Batch API.
 

@@ -37,7 +37,7 @@ Most of an L1 analyst's 37 minutes is retrieval, not judgement: opening four or 
 
 ## the agent architecture
 
-The pattern is a router in front of two pipelines. A velocity alert on a low-risk salaried customer needs a short check; cash structuring at an SME with cross-border counterparties needs a careful read. Each lane is a fixed pipeline, because evidence must exist before anyone reasons about it. Each stage writes a typed record to the case manager (NICE Actimize, Oracle FCCM, SAS or in-house), so any stage can rerun alone.
+The pattern is a router in front of two pipelines. A velocity alert on a low-risk salaried customer needs a short check; cash structuring at an SME with cross-border counterparties needs a careful read. Each lane is a fixed pipeline, because evidence must exist before anyone reasons about it. Each stage writes a typed record to the case manager (a commercial AML suite or in-house), so any stage can rerun alone.
 
 Data pulls, feature calculations, list screening and escalation rules are plain code, not an LLM.
 
@@ -53,7 +53,7 @@ Code pulls the rule and flagged transactions, the KYC profile with risk rating a
 
 ### adverse media reviewer
 
-Sanctions, PEP and watch-list screening runs through the bank's existing vendor (World-Check, Dow Jones or LexisNexis, for example). That is code. A potential sanctions match leaves this flow for the sanctions team.
+Sanctions, PEP and watch-list screening runs through the bank's existing screening vendor. That is code. A potential sanctions match leaves this flow for the sanctions team.
 
 - **Job:** for the roughly 25% of alerts with adverse media hits, judge whether each article is about the same entity and relevant to financial crime.
 - **Model:** Haiku 5.5 through the Batch API, reading about 10,000 tokens of articles and identifiers.

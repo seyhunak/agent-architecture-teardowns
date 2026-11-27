@@ -39,7 +39,7 @@ Most of the checker's 46 minutes is comparison. "About" allows 10% either way un
 
 The pattern is a pipeline with a fan-out. Each presentation goes through intake, classification, extraction, rules and examination in a fixed order, because nobody should reason about a discrepancy before the data exists. Extraction fans out to one call per document. Screening and the TBML review run beside the examination, because a sanctions hit stops the presentation whatever the documents say. An orchestrating LLM would add cost without adding a decision.
 
-Intake, OCR, date and amount checks, list screening and escalation rules are plain code. Every stage writes a typed record to the trade finance system (Finastra, Surecomp, China Systems or in-house), so any stage can rerun alone.
+Intake, OCR, date and amount checks, list screening and escalation rules are plain code. Every stage writes a typed record to the trade finance system (commercial or in-house), so any stage can rerun alone.
 
 ### intake and OCR (deterministic)
 
@@ -61,7 +61,7 @@ The clerk still receives, stamps and scans the paper, about 5 minutes. Code regi
 
 ### rules engine and screening (deterministic)
 
-Code checks dates against the latest shipment date, presentation period and expiry; amounts against the credit and its tolerance; invoice arithmetic; insurance cover; originals; and every numeric field across documents. It also sends every party, bank, vessel IMO number, port and goods description to the bank's screening vendors: a name-screening service (World-Check, Dow Jones or LexisNexis), a maritime data provider for vessel ownership, flag history and port calls, and the bank's dual-use and strategic goods lists. No model decides whether a name matches.
+Code checks dates against the latest shipment date, presentation period and expiry; amounts against the credit and its tolerance; invoice arithmetic; insurance cover; originals; and every numeric field across documents. It also sends every party, bank, vessel IMO number, port and goods description to the bank's screening vendors: a name-screening service, a maritime data provider for vessel ownership, flag history and port calls, and the bank's dual-use and strategic goods lists. No model decides whether a name matches.
 
 ### discrepancy examiner
 
@@ -72,7 +72,7 @@ Code checks dates against the latest shipment date, presentation period and expi
 
 ### TBML reviewer
 
-- **Job:** read the trade as a compliance analyst would: unit price against reference prices, an odd route, transhipment through a high-risk port, goods that don't fit the applicant's business, unexplained third parties. The indicators follow FATF guidance and the Wolfsberg Group's trade finance principles.
+- **Job:** read the trade as a compliance analyst would: unit price against reference prices, an odd route, transhipment through a high-risk port, goods that don't fit the applicant's business, unexplained third parties. The indicators follow FATF guidance and the industry's published trade finance principles.
 - **Model:** Sonnet 5.5 through the Batch API. It is off the checker's critical path, and batch results typically return within hours, well inside five days.
 - **Guardrails:** it can raise a flag, never clear one. Every flag goes to compliance.
 
@@ -163,7 +163,7 @@ Governance is the other gate. The bank stays responsible for its examination and
 
 ## the build plan
 
-- **Week 1:** map products, SWIFT flows and the trade system; write the checkers' playbook against ISBP 821; pull the golden set.
+- **Week 1:** map products, interbank message flows and the trade system; write the checkers' playbook against ISBP 821; pull the golden set.
 - **Week 2:** intake, OCR, credit parsing and the banking-day calendar.
 - **Week 3:** classifier and extractor, scored field by field.
 - **Week 4:** rules engine and screening integration, tested without any model.
