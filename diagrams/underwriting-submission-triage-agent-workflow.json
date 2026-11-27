@@ -1,0 +1,31 @@
+{
+  "title": "underwriting submission triage: before and after",
+  "before": {
+    "label": "today: manual",
+    "total": "≈ 87 min of staff time per submission (blended)",
+    "steps": [
+      { "actor": "Underwriting assistant", "task": "Log the broker email and its attachments in the submission register", "minutes": 6 },
+      { "actor": "Underwriting assistant", "task": "Check clearance (is it already in from another broker?) and screen sanctions", "minutes": 7 },
+      { "actor": "Underwriting assistant", "task": "Re-key the broker's schedule of values into the rating workbook", "minutes": 28 },
+      { "actor": "Exposure analyst", "task": "Geocode the locations and run them through the catastrophe model", "minutes": 12 },
+      { "actor": "Underwriter", "task": "Read the loss runs, survey reports and broker presentation", "minutes": 20 },
+      { "actor": "Underwriter", "task": "Check appetite and authority; decide decline, quote or refer", "minutes": 6 },
+      { "actor": "Underwriter", "task": "Write the decline, the information request or the quote cover email", "minutes": 8 }
+    ]
+  },
+  "after": {
+    "label": "agent workflow",
+    "total": "≈ 11.5 min of human time per submission (blended)",
+    "steps": [
+      { "agent": "Submission intake", "kind": "system", "task": "Pull broker emails from the submissions inbox; split attachments; OCR the PDFs" },
+      { "agent": "Classifier agent", "model": "Haiku 5.5", "kind": "agent", "task": "Label class, territory, new or renewal, inception date and what documents are missing" },
+      { "agent": "Clearance and sanctions", "kind": "system", "task": "Fuzzy-match insured and address against the policy system; screen names against sanctions lists" },
+      { "agent": "SOV extractor", "model": "Sonnet 5.5", "kind": "agent", "task": "Map the broker's schedule of values, in any layout, to one location schema with checks" },
+      { "agent": "Exposure", "kind": "system", "task": "Geocode each location and call the catastrophe model for modelled losses" },
+      { "agent": "Document reader", "model": "Sonnet 5.5", "kind": "agent", "task": "Summarise loss runs by year, open survey recommendations and the risk narrative" },
+      { "agent": "Triage agent", "model": "Opus 5.5", "kind": "agent", "task": "Test the risk against the underwriting guidelines; recommend decline, quote or refer, with a priority" },
+      { "agent": "Underwriter", "kind": "human", "task": "Read the triage pack and decide; every decline and every quote is a person's call" },
+      { "agent": "Response drafter", "model": "Sonnet 5.5", "kind": "agent", "task": "Draft the decline or information request for the underwriter to edit and send" }
+    ]
+  }
+}

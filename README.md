@@ -1,6 +1,6 @@
 # Agent architecture teardowns
 
-Fourteen common industry bottlenecks, each re-engineered as a multi-agent AI workflow. Every post diagrams the manual process beside the agent architecture, then shows the exact agents, models, human checkpoints, failure modes, evaluation plan and **API costs worked out from Claude list prices**.
+Fifteen common industry bottlenecks, each re-engineered as a multi-agent AI workflow. Every post diagrams the manual process beside the agent architecture, then shows the exact agents, models, human checkpoints, failure modes, evaluation plan and **API costs worked out from Claude list prices**.
 
 | process | summary |
 |---|---|
@@ -18,6 +18,7 @@ Fourteen common industry bottlenecks, each re-engineered as a multi-agent AI wor
 | [Prior authorization](posts/prior-authorization-agent-workflow.md) | A multi-agent prior-authorization workflow for a specialty practice doing 3,000 requests a month. About $330 a month in API costs and a modelled 1,900 staff hours saved. |
 | [Security questionnaires](posts/security-questionnaire-agent-workflow.md) | Drafting 80 security questionnaires a month from an approved answer library with four Claude agents costs about $118 a month in API fees, modelled to save 600 hours. |
 | [SME credit memos](posts/sme-credit-memo-agent-workflow.md) | A six-agent workflow that prepares SME credit memos for committee at about $1.20 in API cost per application, cutting staff time from 13.5 hours to a modelled 2.5. |
+| [Submission triage](posts/underwriting-submission-triage-agent-workflow.md) | Triaging 1,200 commercial property submissions a month for a London MGA with four Claude agents costs about $383 a month in API fees, modelled to save around 1,500 hours. |
 
 ![Lease abstraction: manual process beside the agent workflow](diagrams/lease-abstraction-agent-workflow.svg)
 
