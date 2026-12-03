@@ -1,0 +1,30 @@
+{
+  "title": "expense report audit: before and after",
+  "before": {
+    "label": "today: manual",
+    "total": "≈ 27 min of auditor time per report (blended)",
+    "steps": [
+      { "actor": "Expense auditor", "task": "Open the report and match each expense line to its receipt image", "minutes": 4 },
+      { "actor": "Expense auditor", "task": "Read every receipt and check amount, date, currency and merchant against the claim", "minutes": 6 },
+      { "actor": "Expense auditor", "task": "Check the travel policy: per-diem tables, hotel caps, class of travel, alcohol", "minutes": 5 },
+      { "actor": "Expense auditor", "task": "Look for duplicates and personal spend in the employee's earlier claims", "minutes": 3 },
+      { "actor": "Expense auditor", "task": "Check each receipt is a valid VAT invoice and code the recoverable VAT", "minutes": 4 },
+      { "actor": "Expense auditor", "task": "Email the employee about missing receipts or unexplained items", "minutes": 3 },
+      { "actor": "Expense auditor", "task": "Approve or reject in the expense system and release it to the ERP", "minutes": 2 }
+    ]
+  },
+  "after": {
+    "label": "agent workflow",
+    "total": "≈ 4.4 min of auditor time per report (blended)",
+    "steps": [
+      { "agent": "Report intake", "kind": "system", "task": "Pull approved reports and receipt images from the expense system; OCR each receipt" },
+      { "agent": "Receipt reader", "model": "Haiku 5.5", "kind": "agent", "task": "Extract merchant, date, amounts, VAT rate, VAT ID and line items; low confidence goes to Sonnet 5.5" },
+      { "agent": "Rules and matching", "kind": "system", "task": "Match receipts to lines, convert currency, apply per-diem tables and caps, hash for duplicates" },
+      { "agent": "Policy reviewer", "model": "Sonnet 5.5", "kind": "agent", "task": "Judge the soft rules: business purpose, attendees, split bills, approved exceptions" },
+      { "agent": "Anomaly investigator", "model": "Opus 5.5", "kind": "agent", "task": "On flagged reports only, read 90 days of the employee's claims and write a case note" },
+      { "agent": "Expense auditor", "kind": "human", "task": "Decide every flagged report and a 5% sample of the clean ones; every rejection is a person's call" },
+      { "agent": "Query drafter", "model": "Sonnet 5.5", "kind": "agent", "task": "Draft the question to the employee for the auditor to edit and send" },
+      { "agent": "Posting", "kind": "system", "task": "Post approved lines to the ERP with cost centre, VAT code and the recoverable VAT" }
+    ]
+  }
+}
