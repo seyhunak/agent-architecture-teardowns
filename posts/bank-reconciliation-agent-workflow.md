@@ -1,7 +1,7 @@
 ---
 title: "How I would design bank reconciliation as an agent workflow: the architecture and the API costs"
 date: 2026-11-23
-summary: Reconciling 45,000 bank statement lines a month for a UAE group with rules and four Claude agents costs about $361 a month in API fees, modelled to save around 680 hours.
+summary: Reconciling 45,000 bank statement lines a month with rules and four Claude agents costs about $361 a month in API fees, modelled to save around 680 hours.
 short_title: "Bank reconciliation: agent architecture and API costs"
 description: "45,000 bank lines a month reconciled with rules and four Claude agents: about $361 a month in API fees, ~680 hours saved."
 tags: [agent-architecture, finance, bank-reconciliation, api-costs]
@@ -11,11 +11,11 @@ tags: [agent-architecture, finance, bank-reconciliation, api-costs]
 
 Bank reconciliation is the close task everyone thinks is solved. The ERP has an auto-match. The bank sends a file. And yet in the first week of every month, a group finance team still spends days on the lines the auto-match didn't take: a customer who paid three invoices in one transfer and deducted a bank charge, a receipt with only "TRF FROM ABC TRADING" in the narrative, an intercompany transfer booked in one entity and not the other, an FX difference nobody posted.
 
-The firm here is a UAE group with 14 legal entities and about 40 bank accounts across five banks, in AED, USD and EUR. Those accounts produce about 45,000 statement lines a month. The ERP's rules match about 82% of them. The other 18% are where the hours go, and they pile up at month end, when the same accountants are also closing.
+Start the design with the number of lines and the share your rules already match. As a worked example, take 45,000 statement lines a month from 40 accounts at five banks, across 14 legal entities in the UAE, in AED, USD and EUR. Assume the ERP's rules match about 82% of them. The other 18% are where the hours go, and they pile up at month end, when the same accountants are also closing.
 
 Most of the redesign is better rules and better data. The models only handle what rules cannot: read free-text narratives and remittance emails, reason about partial and bundled payments, and decide which exceptions a person must see.
 
-The group here is a composite: the volumes are typical for a mid-sized UAE trading or services group, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not accounting, tax or legal advice.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not accounting, tax or legal advice.
 
 ## the process today
 
@@ -49,7 +49,7 @@ Where the bank offers it, statements arrive as ISO 20022 CAMT.053 or MT940 files
 
 ### rules matcher (deterministic)
 
-The matcher replaces the ERP's auto-match with rules the finance team can read: exact reference, amount and currency within a value-date window; one receipt to several invoices where the amounts sum exactly; intercompany legs paired by amount, date and the counterparty entity's account. Known patterns are booked by rule: bank charges, VAT on charges, interest, standing orders and card settlements. In this group, the rules take about 82% of lines.
+The matcher replaces the ERP's auto-match with rules the finance team can read: exact reference, amount and currency within a value-date window; one receipt to several invoices where the amounts sum exactly; intercompany legs paired by amount, date and the counterparty entity's account. Known patterns are booked by rule: bank charges, VAT on charges, interest, standing orders and card settlements. In this example, the rules take about 82% of lines.
 
 ### classifier agent
 

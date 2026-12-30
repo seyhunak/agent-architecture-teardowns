@@ -11,11 +11,11 @@ tags: [agent-architecture, commercial-real-estate, lease-abstraction, api-costs]
 
 Every commercial lease that gets signed has to be turned into data before anyone can bill against it. Someone reads a 40 to 120 page PDF, finds the rent schedule, the escalations, the CAM terms, the renewal and termination options and the critical dates, and types 50 to 80 fields into the property management system. Then a second person checks all of it.
 
-This post looks at a mid-sized property manager with about 4,000 commercial units. It takes in about 120 new leases and amendments a month. That is roughly 420 hours of skilled lease administration every month, most of it spent reading and retyping. The real cost is the errors that slip through: a missed escalation or a wrong CAM cap leaks money for years.
+Start the design with the lease volume and the field list. As a worked example, take 120 new leases and amendments a month from a portfolio of about 4,000 commercial units. That is roughly 420 hours of skilled lease administration every month, most of it spent reading and retyping. The real cost is the errors that slip through: a missed escalation or a wrong CAM cap leaks money for years.
 
-I mapped the manual process, then designed the agent workflow I would build to replace the reading and typing while keeping a person on every number that matters.
+To design the workflow, map the manual process first. Then replace the reading and typing, and keep a person on every number that matters.
 
-The firm here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or accounting advice.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not legal or accounting advice.
 
 ## the process today
 
@@ -74,7 +74,7 @@ It pulls the abstract in four calls, one per field group: rent and escalations; 
 Its job is to doubt the extractor. It sees each field next to the clause it cites and asks whether the clause says that. For amendments it also loads the current abstract and decides which terms are replaced, added or left alone. That is the judgement-heavy part of abstraction, and where errors cost most.
 
 - Model: Opus 5.5. Reading "the Base Rent set forth in Section 4.1 shall be amended as follows, except as provided in Exhibit C" correctly is a reasoning problem. This is the only step on the top tier.
-- Inputs and outputs: extracted fields, cited passages, the current abstract and the firm's abstraction policy in; a confidence score and reason per field, and the merged abstract for amendments, out.
+- Inputs and outputs: extracted fields, cited passages, the current abstract and your abstraction policy in; a confidence score and reason per field, and the merged abstract for amendments, out.
 - Tools: none.
 - Guardrails: it can lower confidence or propose a correction, but it can't write anything.
 
@@ -82,7 +82,7 @@ Its job is to doubt the extractor. It sees each field next to the clause it cite
 
 The **validator** is code. It recomputes every rent step from the base rent and escalation rule, checks that dates are in order and option notice windows fall inside the term, and compares square footage and pro-rata share with the unit and building records. These checks have one right answer, so no model does them.
 
-The **writer** is code. After a person approves, it posts the abstract to the property management system (through whatever API or import format the firm's version supports), creates critical-date reminders and attaches the citation record to the lease file.
+The **writer** is code. After a person approves, it posts the abstract to the property management system (through whatever API or import format your version supports), creates critical-date reminders and attaches the citation record to the lease file.
 
 The **summary agent** is a Haiku 5.5 call that writes a one-page plain-language summary for the asset manager. Nobody needs it within the hour, so it runs overnight through the Batch API.
 
@@ -94,7 +94,7 @@ There are two. The lease administrator approves every abstract in a review scree
 - the validator's recomputed number differs from the extracted one;
 - the field is financial (base rent, escalation, CAM cap, deposit) and worth more than $250,000 a year;
 - the document is an amendment that changes rent or term;
-- a field the firm's policy requires came back "not found".
+- a field your policy requires came back "not found".
 
 The whole lease escalates to a senior administrator when more than 15 fields are flagged, when OCR failed on a page with a rent table, or when the lease uses a structure the schema doesn't cover, such as percentage rent with a natural breakpoint.
 

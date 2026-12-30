@@ -9,13 +9,13 @@ tags: [agent-architecture, insurance, claims-intake, api-costs]
 
 > Also published at https://seyhunakyurek.com/blog/insurance-claims-intake-agent-workflow
 
-First notice of loss is where every claim starts, and in most regional insurers it is still a reading job. A claim arrives as an email with six photos, a web form with half the fields blank, or a call-centre note typed while the customer was upset. Someone has to read all of it, find the policy, set the claim up, check cover, look for fraud indicators, decide how serious it is and get it to the right adjuster.
+First notice of loss is where every claim starts, and it is often still a reading job. A claim arrives as an email with six photos, a web form with half the fields blank, or a call-centre note typed while the customer was upset. Someone has to read all of it, find the policy, set the claim up, check cover, look for fraud indicators, decide how serious it is and get it to the right adjuster.
 
 That someone is usually a claims assistant, and the queue never stops. When it backs up, customers wait, adjusters get thin files, and fraud signals sit unread in attachments.
 
-The workload I model here is a regional UK general insurer (motor and home) handling about 9,000 claims a month, arriving by email, web form and call-centre notes, with photos, police reports and repair estimates attached.
+Start the design with the claim volume and the channels. As a worked example under UK rules, take 9,000 motor and home claims a month, arriving by email, web form and call-centre notes, with photos, police reports and repair estimates attached.
 
-The insurer here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or regulatory advice; check every requirement with your compliance team, DPO and counsel.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not legal or regulatory advice; check every requirement with your compliance team, DPO and counsel.
 
 ## the process today
 
@@ -64,7 +64,7 @@ A service watches the claims inbox, the web form endpoint and the call-centre CR
 
 ### policy lookup (deterministic code)
 
-An API call to the policy administration system (a commercial core insurance platform or an in-house one, depending on the insurer) fetches the policy as it stood on the loss date: schedule, endorsements, excess, named drivers, sums insured, and the policyholder's claim history. If no policy matches, the claim stops and goes to a person. No model guesses which policy a claim belongs to.
+An API call to the policy administration system (a commercial core insurance platform or an in-house one) fetches the policy as it stood on the loss date: schedule, endorsements, excess, named drivers, sums insured, and the policyholder's claim history. If no policy matches, the claim stops and goes to a person. No model guesses which policy a claim belongs to.
 
 ### coverage-check agent
 
@@ -76,11 +76,11 @@ An API call to the policy administration system (a commercial core insurance pla
 
 ### fraud-signal agent
 
-- **Job:** collect fraud indicators so a person can judge them. Code first: a rules engine checks inception within 30 days of loss, late notification, prior claims of the same type, cover changes shortly before the loss, photo dates that predate the stated loss, and matches against the industry claims-history and fraud databases the insurer already queries. Then the model reads the narrative against the evidence for inconsistencies the rules cannot see.
+- **Job:** collect fraud indicators so a person can judge them. Code first: a rules engine checks inception within 30 days of loss, late notification, prior claims of the same type, cover changes shortly before the loss, photo dates that predate the stated loss, and matches against the industry claims-history and fraud databases you already query. Then the model reads the narrative against the evidence for inconsistencies the rules cannot see.
 - **Model:** Sonnet 5.5, through the Batch API. The rules run instantly and are what triage uses; the narrative review can wait a few hours, because nothing is paid or refused at intake. Most batches return within an hour.
-- **Inputs:** the extracted record, rule hits, claim history, the insurer's fraud indicator guide (cached).
+- **Inputs:** the extracted record, rule hits, claim history, your fraud indicator guide (cached).
 - **Outputs:** a score band (low, medium, high) with each indicator and its evidence.
-- **Guardrails:** the output is a list of signals, never a conclusion. It does not touch the customer conversation, and the word "fraud" never appears in anything the customer sees. A high band places the file in the special investigations unit (SIU) queue for a person to decide. Because a score can affect how a customer is treated, a person who can overrule it makes every decision about the claim. UK GDPR Articles 22A to 22D, which replaced Article 22 in February 2026, set the rules for significant decisions made solely by automated means. Whether the human review here is meaningful enough to fall outside them is for the insurer's DPO to confirm. The privacy notice should still tell customers that claims are screened for fraud and that AI is used.
+- **Guardrails:** the output is a list of signals, never a conclusion. It does not touch the customer conversation, and the word "fraud" never appears in anything the customer sees. A high band places the file in the special investigations unit (SIU) queue for a person to decide. Because a score can affect how a customer is treated, a person who can overrule it makes every decision about the claim. UK GDPR Articles 22A to 22D, which replaced Article 22 in February 2026, set the rules for significant decisions made solely by automated means. Whether the human review here is meaningful enough to fall outside them is for your DPO to confirm. The privacy notice should still tell customers that claims are screened for fraud and that AI is used.
 
 ### triage agent
 

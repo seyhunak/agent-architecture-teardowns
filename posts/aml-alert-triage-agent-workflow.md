@@ -11,11 +11,11 @@ tags: [agent-architecture, banking, aml-compliance, api-costs]
 
 Transaction-monitoring rules are tuned to miss nothing, so most alerts are ordinary: a salary paid twice, a seasonal spike, money moved between a customer's own accounts. Someone still has to open each one, pull the file, read a year of transactions and write down why it is fine.
 
-For a mid-sized retail and SME bank in the UAE, I assume about 6,000 alerts a month, around 95% of them false positives. Level 1 analysts triage, Level 2 investigators take escalations, and the money laundering reporting officer (MLRO) decides what goes to the Financial Intelligence Unit. At about 60 minutes of staff time per alert, that is 6,000 hours a month.
+Start the design with the volume and the false-positive rate. As a worked example under UAE rules, take 6,000 alerts a month, around 95% of them false positives. Level 1 analysts triage, Level 2 investigators take escalations, and the money laundering reporting officer (MLRO) decides what goes to the Financial Intelligence Unit. At about 60 minutes of staff time per alert, that is 6,000 hours a month.
 
-I designed an agent workflow that gathers evidence and drafts reasoning. It never closes an alert or decides to file a suspicious transaction report (STR). A person confirms every disposition, and the MLRO makes every filing decision.
+The workflow gathers evidence and drafts reasoning. It never closes an alert or decides to file a suspicious transaction report (STR). A person confirms every disposition, and the MLRO makes every filing decision.
 
-The bank here is a composite: the volumes and false-positive rate are typical for a UAE retail and SME bank of this size, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or compliance advice; check every requirement with your MLRO and counsel.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not legal or compliance advice; check every requirement with your MLRO and counsel.
 
 ## the process today
 
@@ -53,7 +53,7 @@ Code pulls the rule and flagged transactions, the KYC profile with risk rating a
 
 ### adverse media reviewer
 
-Sanctions, PEP and watch-list screening runs through the bank's existing screening vendor. That is code. A potential sanctions match leaves this flow for the sanctions team.
+Sanctions, PEP and watch-list screening runs through your existing screening vendor. That is code. A potential sanctions match leaves this flow for the sanctions team.
 
 - **Job:** for the roughly 25% of alerts with adverse media hits, judge whether each article is about the same entity and relevant to financial crime.
 - **Model:** Haiku 5.5 through the Batch API, reading about 10,000 tokens of articles and identifiers.
@@ -68,14 +68,14 @@ Sanctions, PEP and watch-list screening runs through the bank's existing screeni
 
 ### disposition recommender
 
-- **Job:** for the complex lane, weigh the findings against the bank's risk appetite and recommend close or escalate with a confidence score and a cited rationale.
+- **Job:** for the complex lane, weigh the findings against your risk appetite and recommend close or escalate with a confidence score and a cited rationale.
 - **Model:** Opus 5.5. Seeing that payments to a free zone supplier fit a trading company's business, but same-day onward transfers abroad do not, is judgement.
 - **Inputs:** about 10,000 tokens of findings plus a 12,000-token disposition standard.
 - **Guardrails:** the output schema has "close" and "escalate" and nothing else. There is no "file an STR" field. A close is only allowed if every red flag has a cited explanation.
 
 ### case and STR drafter
 
-- **Job:** write a case summary for each escalated alert, and, when an investigator recommends filing (about 150 cases a month), draft the STR narrative in the structure the bank uses for the FIU's reporting system.
+- **Job:** write a case summary for each escalated alert, and, when an investigator recommends filing (about 150 cases a month), draft the STR narrative in the structure you use for the FIU's reporting system.
 - **Model:** Sonnet 5.5.
 - **Guardrails:** it never contacts the customer or relationship manager. Investigators write any request for information themselves, because a careless question can amount to tipping off.
 

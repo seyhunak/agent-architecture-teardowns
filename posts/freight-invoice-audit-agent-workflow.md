@@ -11,11 +11,11 @@ tags: [agent-architecture, logistics, freight-invoice-audit, api-costs]
 
 Freight invoice audit is the job nobody budgets for until the leakage shows up. A carrier bills a liftgate nobody used, a reweigh that moved the shipment up two classes, detention past a free-time window nobody checked, or the same invoice twice: once by EDI and once as a PDF. Each error is small. Across a year they add up, and the people who catch them are AP and logistics clerks working a queue by hand.
 
-The firm here is a mid-sized US shipper or 3PL receiving about 25,000 carrier invoices a month across LTL, truckload, parcel and ocean. They arrive as EDI 210, as carrier portal exports, and as PDFs in an AP inbox. The team matches each one to the rate confirmation, the contract or tariff and the proof of delivery, codes it to the GL, and disputes what is wrong.
+Start the design with the invoice volume and the formats. As a worked example, take 25,000 carrier invoices a month in the US across LTL, truckload, parcel and ocean. They arrive as EDI 210, as carrier portal exports, and as PDFs in an AP inbox. Each one has to be matched to the rate confirmation, the contract or tariff and the proof of delivery, coded to the GL, and disputed where it is wrong.
 
 Most of that is arithmetic against tables, so most of the redesign is plain code. The models only do what code cannot: read messy PDFs, interpret contract language, and write disputes.
 
-The firm here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal advice.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not legal advice.
 
 ## the process today
 
@@ -69,7 +69,7 @@ The core of the audit is plain code. It matches the invoice to the TMS shipment,
 
 - **Job:** decide whether a charge the tables could not settle is billable. Typical cases: detention with conditional free time, reclass after inspection, limited-access fees, ocean demurrage against free days, accessorials the contract mentions but does not price.
 - **Model:** Opus 5.5. This is the judgement step, and a wrong call either pays an overcharge or opens a dispute that strains a carrier relationship. It runs on about 12% of invoices, so the top tier is affordable.
-- **Inputs:** the variance, the shipment facts, contract and tariff clauses retrieved by section, and a cached audit rulebook with the firm's policy per accessorial.
+- **Inputs:** the variance, the shipment facts, contract and tariff clauses retrieved by section, and a cached audit rulebook with your policy per accessorial.
 - **Outputs:** billable, not billable, partial, or ambiguous, with the expected amount, the quoted clause and a confidence score.
 - **Tools:** read-only retrieval over the contract store, and read-only POD and telematics timestamps where the TMS has them.
 - **Guardrails:** code checks that the quoted clause exists and was in force on the ship date. "Ambiguous" always goes to a person. The agent cannot approve or dispute anything.

@@ -1,7 +1,7 @@
 ---
 title: "How I would design underwriting submission triage as an agent workflow: the architecture and the API costs"
 date: 2026-11-27
-summary: Triaging 1,200 commercial property submissions a month for a London MGA with five Claude agents costs about $383 a month in API fees, modelled to save around 1,500 hours.
+summary: Triaging 1,200 commercial property submissions a month with five Claude agents costs about $383 a month in API fees, modelled to save around 1,500 hours.
 short_title: "Submission triage: agent architecture and API costs"
 description: "1,200 property submissions a month triaged by five Claude agents: about $383 a month in API fees, ~1,500 hours saved."
 tags: [agent-architecture, insurance, underwriting, api-costs]
@@ -9,13 +9,13 @@ tags: [agent-architecture, insurance, underwriting, api-costs]
 
 > Also published at https://seyhunakyurek.com/blog/underwriting-submission-triage-agent-workflow
 
-Every commercial property underwriter knows the inbox. Brokers send submissions by email: a cover note, a schedule of values in whatever spreadsheet layout their client uses, five years of loss runs, a survey report, sometimes a 40-page presentation. Most of it has to be re-keyed before anyone can say whether the risk is even one the firm writes. Meanwhile the broker has sent the same risk to six other markets, and the first sensible answer wins.
+Every commercial property underwriter knows the inbox. Brokers send submissions by email: a cover note, a schedule of values in whatever spreadsheet layout their client uses, five years of loss runs, a survey report, sometimes a 40-page presentation. Most of it has to be re-keyed before anyone can say whether the risk is even within appetite. Meanwhile the broker has sent the same risk to six other markets, and the first sensible answer wins.
 
-The firm here is a London managing general agent writing commercial property under a delegated-authority binder. It receives about 1,200 submissions a month, roughly 55 a working day. About a fifth are outside its classes and could be declined in a minute, if someone read them. The rest wait in a queue behind the re-keying, and a good risk can sit for three days before an underwriter opens it.
+Start the design with the submission volume and your appetite. As a worked example, take 1,200 commercial property submissions a month in the London market, written under a delegated-authority binder: roughly 55 a working day. Assume about a fifth fall outside appetite and could be declined in a minute, if someone read them. The rest wait in a queue behind the re-keying, and a good risk can sit for three days before an underwriter opens it.
 
 The redesign doesn't price risks or bind anything. It gets every submission to an underwriter's desk the same day, clean, with a recommendation and the evidence behind it. Pricing and negotiation stay where they are and are left out of both sides of the sums below.
 
-The MGA here is a composite: the volumes are typical for a mid-sized London property MGA, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or regulatory advice.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not legal or regulatory advice.
 
 ## the process today
 
@@ -34,7 +34,7 @@ The MGA here is a composite: the volumes are typical for a mid-sized London prop
 
 These are blended averages. A single-site risk takes ten minutes; a 300-location schedule takes most of a day. At 1,200 submissions that is about 1,740 hours a month, or ten to eleven people, before anyone has priced anything.
 
-The time goes into the schedule of values. Every broker and every client lays it out differently: one row per building or per site, total insured value split into buildings, contents and business interruption or not, construction in ISO classes or in prose, addresses with or without postcodes. The errors come from the same place: a transposed TIV, a location left off, a sprinklered warehouse keyed as unprotected. The second cost is order. Submissions are worked first in, first out, so a risk the MGA would happily write waits behind twenty it will decline.
+The time goes into the schedule of values. Every broker and every client lays it out differently: one row per building or per site, total insured value split into buildings, contents and business interruption or not, construction in ISO classes or in prose, addresses with or without postcodes. The errors come from the same place: a transposed TIV, a location left off, a sprinklered warehouse keyed as unprotected. The second cost is order. Submissions are worked first in, first out, so a risk you would happily write waits behind twenty you will decline.
 
 ## the agent architecture
 
@@ -55,7 +55,7 @@ A service reads the submissions mailbox, splits each email into its attachments,
 
 ### clearance and sanctions (deterministic)
 
-Code fuzzy-matches the insured's name and main address against open submissions and policies in the policy administration system. A hit means another broker already has the risk in, and the underwriter decides who holds it. Names of the insured and its listed owners are screened against the UK, EU, UN and US sanctions lists through the firm's existing screening provider. A possible match stops the submission until compliance clears it.
+Code fuzzy-matches the insured's name and main address against open submissions and policies in the policy administration system. A hit means another broker already has the risk in, and the underwriter decides who holds it. Names of the insured and its listed owners are screened against the UK, EU, UN and US sanctions lists through your existing screening provider. A possible match stops the submission until compliance clears it.
 
 ### SOV extractor agent
 
@@ -66,7 +66,7 @@ Code fuzzy-matches the insured's name and main address against open submissions 
 
 ### exposure (deterministic)
 
-Code geocodes each location and calls the firm's licensed catastrophe model for flood, windstorm and earthquake scores and modelled losses. Locations that don't geocode to street level go to the exposure analyst. This step has no model call: the numbers must come from the licensed model, not from a language model's estimate.
+Code geocodes each location and calls your licensed catastrophe model for flood, windstorm and earthquake scores and modelled losses. Locations that don't geocode to street level go to the exposure analyst. This step has no model call: the numbers must come from the licensed model, not from a language model's estimate.
 
 ### document reader agent
 
@@ -79,7 +79,7 @@ Code geocodes each location and calls the firm's licensed catastrophe model for 
 
 - **Job:** test the risk against the underwriting guidelines and recommend decline, quote, or refer to a senior underwriter, with a priority and the reasons.
 - **Model:** Opus 5.5. This is the judgement step, and the one where a wrong answer costs most: a good risk declined is lost premium, a bad one quoted is a loss later. It runs once per in-scope submission.
-- **Inputs:** the classifier labels, the location rows, the exposure results, the document summary, the broker's history with the firm, and a cached copy of the guidelines: appetite by occupancy and construction, territory limits, line size and aggregate limits per catastrophe zone, and the binder's authority limits.
+- **Inputs:** the classifier labels, the location rows, the exposure results, the document summary, the broker's history with you, and a cached copy of the guidelines: appetite by occupancy and construction, territory limits, line size and aggregate limits per catastrophe zone, and the binder's authority limits.
 - **Outputs:** a recommendation, a priority from 1 to 5, the guideline clauses it relied on, and what is missing for a quote.
 - **Guardrails:** anything outside the binder's authority is always a referral. It cannot decline on its own: the underwriter approves every decline.
 
@@ -96,7 +96,7 @@ Code geocodes each location and calls the firm's licensed catastrophe model for 
 - **Exposure analyst:** resolves locations that didn't geocode and any risk in an aggregate zone near its limit.
 - **Compliance:** clears every possible sanctions match.
 
-The insurers behind the binder expect to oversee what the MGA does under their authority, so every recommendation, the guideline version it used and the underwriter's decision are logged. Loss runs and surveys can hold personal data, which UK GDPR covers. The EU AI Act's insurance category for high-risk systems covers risk assessment and pricing for people in life and health insurance, so commercial property triage looks outside it; check with counsel if you write EU risks.
+The insurers behind the binder expect to oversee what is done under their authority, so every recommendation, the guideline version it used and the underwriter's decision are logged. Loss runs and surveys can hold personal data, which UK GDPR covers. The EU AI Act's insurance category for high-risk systems covers risk assessment and pricing for people in life and health insurance, so commercial property triage looks outside it; check with counsel if you write EU risks.
 
 ## the exact flow
 
@@ -164,7 +164,7 @@ The $52 an hour is an assumed blended, fully loaded rate for London underwriting
 
 ## how you know it works
 
-Build a golden set of 600 historical submissions from the last 12 months, stratified by class, territory, broker and schedule size, with at least 100 schedules over 50 locations and every submission the firm later regretted declining or quoting. Two underwriters label the triage decision independently and settle disagreements first; assistants label the correct location rows for 150 schedules.
+Build a golden set of 600 historical submissions from the last 12 months, stratified by class, territory, broker and schedule size, with at least 100 schedules over 50 locations and every submission you later regretted declining or quoting. Two underwriters label the triage decision independently and settle disagreements first; assistants label the correct location rows for 150 schedules.
 
 The bar for go-live:
 

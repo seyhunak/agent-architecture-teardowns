@@ -11,11 +11,11 @@ tags: [agent-architecture, customs, hs-code-classification, api-costs]
 
 Every product that crosses a border needs a tariff code, and the code decides almost everything after it: the duty rate, any anti-dumping duty, the licences needed, and whether a preferential origin claim holds. A wrong code is quiet at first. The goods clear, and the error surfaces in a post-clearance audit as a duty bill for every shipment since.
 
-The people who carry this are classification specialists at customs brokers and in importers' trade compliance teams. The firm here is a mid-size customs broker in the Netherlands acting for importers of consumer goods, machinery parts and household products. It classifies about 3,000 new product lines a month. About 40% are colour or size variants of products already classified. The rest need a specialist to read a spec sheet, work through the nomenclature and defend the answer.
+The people who carry this are classification specialists, at customs brokers and in importers' trade compliance teams. Start the design with the number of new lines and how many are variants. As a worked example, take 3,000 new product lines a month entering the EU: consumer goods, machinery parts and household products, classified by a broker for its importer clients. Assume about 40% are colour or size variants of products already classified. The rest need a specialist to read a spec sheet, work through the nomenclature and defend the answer.
 
 Classification is judgement over a long, structured reference text. That makes it a good fit for a model that can read notes and rulings carefully, and a bad fit for one that is allowed to decide alone.
 
-The firm here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not customs or legal advice; check every requirement with your customs authority or a qualified adviser.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not customs or legal advice; check every requirement with your customs authority or a qualified adviser.
 
 ## the process today
 
@@ -27,7 +27,7 @@ The firm here is a composite: the volumes are typical for the segment, and every
 | Read the spec sheet: what the product is, what it is made of, what it does | Customs specialist | 4 |
 | Search the nomenclature: section and chapter notes, candidate headings and subheadings | Customs specialist | 6 |
 | Apply the GRIs in order, check the explanatory notes, settle on a CN or TARIC code | Customs specialist | 4 |
-| Search EBTI, classification regulations and the firm's past rulings for comparable goods | Customs specialist | 3 |
+| Search EBTI, classification regulations and your past rulings for comparable goods | Customs specialist | 3 |
 | Look up duty, preferential rates, trade remedies and restrictions in TARIC | Classification assistant | 2 |
 | Review and sign off the code and the rationale | Senior customs specialist | 2 |
 | Key the code into the client's product master and file the rationale | Classification assistant | 2 |
@@ -71,14 +71,14 @@ Why not load the whole tariff? With its notes and explanatory notes it is far be
 
 - **Job:** apply the General Rules of Interpretation in order and propose a code. GRI 1 first (the headings and the section and chapter notes), then GRI 2 for incomplete goods and mixtures, GRI 3 for goods under two or more headings (most specific, then essential character, then last in numerical order), GRI 4 and 5 where needed, and GRI 6 down to the subheading. Then the CN and TARIC levels.
 - **Model:** Opus 5.5. This is the judgement step, and a wrong answer costs real money in back duty. It runs on the 60% of lines that are not variants, so the top tier is affordable.
-- **Inputs:** the extracted attributes, the retrieved candidates with their notes, and a cached prompt with the GRI method, the firm's classification policy and the output format.
+- **Inputs:** the extracted attributes, the retrieved candidates with their notes, and a cached prompt with the GRI method, your classification policy and the output format.
 - **Outputs:** the code, the GRI path, every note relied on (quoted), the rejected alternatives and why, a confidence score, and the facts the answer depends on ("if the shell is over 50% polyurethane by weight, the code changes").
 - **Tools:** read-only retrieval, so it can pull a chapter it was not given.
 - **Guardrails:** code checks that every quoted note exists word for word in the nomenclature in force and that the code is a valid end line. A failure is retried once, then escalated. The agent can't write a code anywhere.
 
 ### rulings checker agent
 
-- **Job:** challenge the classifier against the nearest BTIs, classification regulations and the firm's own signed-off rulings; report agreement, conflict, or no close precedent.
+- **Job:** challenge the classifier against the nearest BTIs, classification regulations and your own signed-off rulings; report agreement, conflict, or no close precedent.
 - **Model:** Sonnet 5.5. Finding the feature that differs from a ruling is careful reading, not open judgement.
 - **Inputs and outputs:** the classifier's output, the product attributes and up to ten retrieved rulings; returns a verdict per ruling with the distinguishing feature named.
 - **Guardrails:** a conflict with a classification regulation always escalates. A BTI binds only its holder and the authorities for the goods it describes, so someone else's BTI is evidence, not an answer.

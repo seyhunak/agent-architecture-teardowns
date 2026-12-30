@@ -11,11 +11,11 @@ tags: [agent-architecture, pharmacovigilance, adverse-event-case-processing, api
 
 Every report of a suspected adverse reaction starts a clock. A patient calls the medical information line about a rash. A pharmacist emails about a fall in an elderly patient. A journal article describes a liver injury in a case series. A licence partner sends an E2B file overnight. Each one has to be checked, de-duplicated, entered, coded, assessed, written up and, if it is a valid case, submitted to the regulator on time. Late submissions show up in inspections.
 
-The company here is a mid-size marketing authorisation holder (MAH) in the EU, with about 30 authorised products and a pharmacovigilance team of case processors, PV scientists and two safety physicians under the QPPV. It receives about 1,500 cases a month: 675 from call-centre and medical information notes, 300 from emails and web forms, 225 from literature screening and 300 from licence-partner E2B feeds. About 35% turn out to be serious.
+Start the design with the volume and the mix. As a worked example, take 1,500 cases a month under EU rules: 675 from call-centre and medical information notes, 300 from emails and web forms, 225 from literature screening and 300 from licence-partner E2B feeds. Assume about 35% are serious. The people in the process are case processors, PV scientists and safety physicians, working under the QPPV.
 
 Most of case processing is transcription and lookup: copy facts from free text into structured fields, find the MedDRA term, compare the event with section 4.8 of the SmPC. Models do that well when code checks every field. The judgement on seriousness and expectedness stays with a PV scientist and a safety physician.
 
-The company here is a composite: the volumes are typical for a mid-size EU MAH, and every cost below is computed from Claude API list prices on 10 November 2026. Nothing here is regulatory advice; check every requirement against the current GVP modules and your own PV system master file.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. Nothing here is regulatory advice; check every requirement against the current GVP modules and your own PV system master file.
 
 ## the process today
 
@@ -48,7 +48,7 @@ Intake, the receipt timestamp, the duplicate candidate search, MedDRA code verif
 
 ### intake and clock (deterministic)
 
-Code ingests every channel into the safety database (whichever commercial or in-house system the company runs): CRM records from the call centre, a monitored PV mailbox, literature hits and partner E2B(R3) XML, which code parses field by field. Scans and PDFs go through OCR. The receipt timestamp is when the source first reached any company system, not when someone opened it. It is the default day zero, and only a person can move it.
+Code ingests every channel into the safety database (whichever commercial or in-house system you run): CRM records from the call centre, a monitored PV mailbox, literature hits and partner E2B(R3) XML, which code parses field by field. Scans and PDFs go through OCR. The receipt timestamp is when the source first reached any of your systems, not when someone opened it. It is the default day zero, and only a person can move it.
 
 Literature covered by EMA's Medical Literature Monitoring service is entered into EudraVigilance by EMA, so code drops those hits using a substance list you maintain.
 
@@ -70,15 +70,15 @@ Literature covered by EMA's Medical Literature Monitoring service is entered int
 
 - **Job:** fill the E2B(R3) fields from the source: patient characteristics (section D), each reaction or event with onset, duration and outcome (E), tests (F), each drug with role, dose, route, dates, indication and action taken (G), and the reporter.
 - **Model:** Sonnet 5.5. It is extraction with citations from untidy text, often in German, French, Spanish or Italian, and dates need careful reasoning ("two days after the second dose").
-- **Inputs and outputs:** the source and a cached field guide with the company's conventions. It returns structured fields, each with the exact quote it came from.
-- **Guardrails:** code checks every quote exists word for word in the source, every date is valid and in order, and every product matches a company product or a known concomitant. A failed check is retried once, then the field is left empty for the processor. Nothing is guessed.
+- **Inputs and outputs:** the source and a cached field guide with your conventions. It returns structured fields, each with the exact quote it came from.
+- **Guardrails:** code checks every quote exists word for word in the source, every date is valid and in order, and every product matches one of your products or a known concomitant. A failed check is retried once, then the field is left empty for the processor. Nothing is guessed.
 
 ### MedDRA coder agent
 
 - **Job:** code each event, indication and medical history term to a MedDRA Lowest Level Term.
-- **Model:** Sonnet 5.5. Code retrieves the top candidate LLTs from the licensed dictionary for each verbatim; the model chooses between them using the context, following the MedDRA Term Selection: Points to Consider document and the company's coding conventions.
+- **Model:** Sonnet 5.5. Code retrieves the top candidate LLTs from the licensed dictionary for each verbatim; the model chooses between them using the context, following the MedDRA Term Selection: Points to Consider document and your coding conventions.
 - **Inputs and outputs:** the verbatim terms with surrounding text, the candidates and the conventions as a cached prefix. It returns one LLT code per term, or "needs coder".
-- **Guardrails:** code verifies every LLT code exists in the MedDRA version in force, is flagged current, and maps to the expected Preferred Term and primary System Organ Class. A failing code goes to a person. MedDRA is licensed through the MSSO, so the dictionary sits in the company's environment under its own subscription. New versions come twice a year and the EMA announces when EudraVigilance moves; the version in force is configuration, not something the model knows.
+- **Guardrails:** code verifies every LLT code exists in the MedDRA version in force, is flagged current, and maps to the expected Preferred Term and primary System Organ Class. A failing code goes to a person. MedDRA is licensed through the MSSO, so the dictionary sits in your environment under its own subscription. New versions come twice a year and the EMA announces when EudraVigilance moves; the version in force is configuration, not something the model knows.
 
 ### seriousness and expectedness assessor agent
 
@@ -89,7 +89,7 @@ Literature covered by EMA's Medical Literature Monitoring service is entered int
 
 ### narrative writer agent
 
-- **Job:** draft the case narrative (E2B section H) in the company's standard order, ending with what is still unknown.
+- **Job:** draft the case narrative (E2B section H) in your standard order, ending with what is still unknown.
 - **Model:** Sonnet 5.5. It is structured writing from structured data.
 - **Guardrails:** it writes only from the verified fields and the source quotes. Code checks every date, dose and term in the narrative against the structured case. It writes no company causality comment; that belongs to the physician.
 
@@ -159,7 +159,7 @@ At 1,500 cases the API bill is **$182.00 a month**, about 12 cents a case: the a
 | **Modelled hours saved** | **1,626.25 hours** |
 | Labour value at $75/hour | $121,968.75 |
 
-The safety database and the MedDRA subscription are left out: the company pays for both already. The $75 is my assumed blended, fully loaded rate for case processors, PV scientists and safety physicians in Western Europe, in US dollars. The 20.95 minutes is 50% × 8 for clean non-serious cases, 15% × 18 for flagged ones, 35% × 35 for serious cases, and 2 minutes of intake and submissions time on every case. Many MAHs outsource case processing to a PV service provider; then the saving shows up in the next contract's per-case price, not in headcount. The hours are capacity, not a headcount plan, and validation of the system is a real cost the table does not include.
+The safety database and the MedDRA subscription are left out, assuming you pay for both already. The $75 is my assumed blended, fully loaded rate for case processors, PV scientists and safety physicians in Western Europe, in US dollars. The 20.95 minutes is 50% × 8 for clean non-serious cases, 15% × 18 for flagged ones, 35% × 35 for serious cases, and 2 minutes of intake and submissions time on every case. Many MAHs outsource case processing to a PV service provider; then the saving shows up in the next contract's per-case price, not in headcount. The hours are capacity, not a headcount plan, and validation of the system is a real cost the table does not include.
 
 ## what it will get wrong
 
@@ -169,7 +169,7 @@ The safety database and the MedDRA subscription are left out: the company pays f
 - **A non-current MedDRA term.** Code verifies every code against the version in force, and every upgrade triggers a golden-set re-run first.
 - **Expected by association.** A listed lab abnormality does not make the clinical syndrome expected. The assessor must quote the exact SmPC text, and a match on the SOC alone is not accepted.
 - **Confident translation.** The extractor quotes the original language, so the reviewer sees the source words, not just a translation.
-- **Personal health data.** Case data is special category data under GDPR. Each step gets only what it needs, and the model provider sits under the company's data processing agreement.
+- **Personal health data.** Case data is special category data under GDPR. Each step gets only what it needs, and the model provider sits under your data processing agreement.
 - **Instructions in the source.** Source text is data. No agent can submit, nullify, merge or close, so the worst case is a wrong draft field.
 
 ## how you know it works

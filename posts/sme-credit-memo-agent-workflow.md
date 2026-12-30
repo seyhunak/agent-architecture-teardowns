@@ -9,13 +9,13 @@ tags: [agent-architecture, banking, credit-memo, api-costs]
 
 > Also published at https://seyhunakyurek.com/blog/sme-credit-memo-agent-workflow
 
-Small-business lending at a mid-sized commercial bank has a quiet bottleneck. It is not the credit decision. It is the two working days of document handling, spreading, ratio work and writing that happen before anyone on the credit committee reads a word.
+Small-business lending has a quiet bottleneck. It is not the credit decision. It is the two working days of document handling, spreading, ratio work and writing that happen before anyone on the credit committee reads a word.
 
-Relationship managers and credit analysts carry it. For a $250K to $5M loan, they collect three years of financial statements, tax returns and a year of bank statements, key the numbers into the spreading tool, compute the ratios, run KYC, sanctions and bureau checks, and then write a 10 to 20 page memo. At 400 applications a month, that is roughly 5,400 hours of skilled time, and the queue sets the bank's time to yes.
+Relationship managers and credit analysts carry it. For each loan, they collect three years of financial statements, tax returns and a year of bank statements, key the numbers into the spreading tool, compute the ratios, run KYC, sanctions and bureau checks, and then write a 10 to 20 page memo. Start the design with the application volume and the loan size. As a worked example under US rules, take 400 applications a month for loans of $250K to $5M. That is roughly 5,400 hours of skilled time, and the queue sets how long a borrower waits for an answer.
 
-I designed an agent workflow that prepares the file and drafts the memo. It never approves anything. The committee still makes every credit decision, and an analyst signs every memo before it goes up.
+The workflow prepares the file and drafts the memo. It never approves anything. The committee still makes every credit decision, and an analyst signs every memo before it goes up.
 
-The bank here is a composite: the volumes are typical for a US commercial bank of this size, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal, regulatory or credit advice; check every requirement with your compliance team and counsel.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not legal, regulatory or credit advice; check every requirement with your compliance team and counsel.
 
 ## the process today
 
@@ -33,7 +33,7 @@ The bank here is a composite: the volumes are typical for a US commercial bank o
 | Review the memo, send back edits, sign off | Credit manager | 60 |
 | **Total** | | **810** |
 
-Most of the time goes into two places: spreading and writing. Spreading is slow because SME financials are inconsistent. One borrower sends CPA-reviewed statements, the next sends an accounting-software export, a third sends only tax returns, and the analyst maps each line into the bank's chart of accounts by hand. The errors start there too. A transposed figure or a missed add-back for owner compensation flows straight into the debt service coverage ratio, and nobody re-checks it once the memo is written. The memo itself is mostly restating numbers that already exist, which is exactly why analysts find it tedious and why copy-paste errors between the spread and the memo are common.
+Most of the time goes into two places: spreading and writing. Spreading is slow because SME financials are inconsistent. One borrower sends CPA-reviewed statements, the next sends an accounting-software export, a third sends only tax returns, and the analyst maps each line into your chart of accounts by hand. The errors start there too. A transposed figure or a missed add-back for owner compensation flows straight into the debt service coverage ratio, and nobody re-checks it once the memo is written. The memo itself is mostly restating numbers that already exist, which is exactly why analysts find it tedious and why copy-paste errors between the spread and the memo are common.
 
 ## the agent architecture
 
@@ -45,16 +45,16 @@ Four steps are plain code, not an LLM: OCR, ratio calculation, sanctions screeni
 
 - **Job:** label each document in the package (balance sheet, income statement, Form 1120-S, Schedule K-1, personal financial statement, bank statement, lease, debt schedule) and its period, then produce a missing-items list for the relationship manager.
 - **Model:** Haiku 5.5. This is classification over short page text. A smaller model is accurate enough and costs a fraction of a cent per document.
-- **Inputs:** OCR text of the first two pages of each of about 40 documents, plus a cached 2,000-token system prompt with the bank's document taxonomy.
+- **Inputs:** OCR text of the first two pages of each of about 40 documents, plus a cached 2,000-token system prompt with your document taxonomy.
 - **Outputs and tools:** a document index in the origination system and a checklist message to the RM. OCR runs before it, through a cloud document AI service.
 - **Guardrails:** any document classified below 0.85 confidence goes to a human index queue. The agent cannot request documents from the borrower directly; the RM does that.
 
 ### spreading extractor
 
-- **Job:** spread three years of financial statements and tax returns into the bank's template, with a page and line citation on every figure. It also proposes normalising adjustments (owner compensation above market, one-off items) but marks them as proposals.
+- **Job:** spread three years of financial statements and tax returns into your template, with a page and line citation on every figure. It also proposes normalising adjustments (owner compensation above market, one-off items) but marks them as proposals.
 - **Model:** Sonnet 5.5. Extraction from messy tables with judgement about line mapping is Sonnet's tier.
 - **Inputs:** six calls per application (three statements, three tax returns), each about 12,000 tokens of OCR text plus a cached 6,000-token mapping guide.
-- **Outputs and tools:** a structured spread written to the spreading tool through its import API or file import (a commercial spreading tool or the origination system's spreading module, depending on what the bank runs).
+- **Outputs and tools:** a structured spread written to the spreading tool through its import API or file import (a commercial spreading tool or the origination system's spreading module, depending on what you run).
 - **Guardrails:** code checks that the balance sheet balances, that subtotals foot, and that tax return revenue is within 5% of statement revenue. Any failure blocks the file at the analyst gate. Proposed adjustments are never applied until the analyst accepts them.
 
 ### bank statement analyst
@@ -67,11 +67,11 @@ Four steps are plain code, not an LLM: OCR, ratio calculation, sanctions screeni
 
 ### ratios, KYC and bureau (deterministic)
 
-DSCR, leverage, liquidity and global cash flow are computed in code from the analyst-approved spread, using the bank's own formulas. The same step calls the bank's existing KYC and sanctions screening vendor (OFAC and other lists), pulls business credit bureau data and personal bureau reports on guarantors, and, where the bank uses it, orders tax transcripts through IRS Form 4506-C. No model touches these numbers. A potential sanctions match stops the file and routes it to the BSA/AML team, not to the credit analyst.
+DSCR, leverage, liquidity and global cash flow are computed in code from the analyst-approved spread, using your own formulas. The same step calls your existing KYC and sanctions screening vendor (OFAC and other lists), pulls business credit bureau data and personal bureau reports on guarantors, and, where you use it, orders tax transcripts through IRS Form 4506-C. No model touches these numbers. A potential sanctions match stops the file and routes it to the BSA/AML team, not to the credit analyst.
 
 ### risk analyst agent
 
-- **Job:** read the approved spread, ratios, bank statement flags, bureau summary and collateral details, test them against the bank's credit policy, and write a structured analysis: key risks, mitigants, policy exceptions, and covenant suggestions.
+- **Job:** read the approved spread, ratios, bank statement flags, bureau summary and collateral details, test them against your credit policy, and write a structured analysis: key risks, mitigants, policy exceptions, and covenant suggestions.
 - **Model:** Opus 5.5. This is the one step where judgement quality matters most. Spotting that a 1.4x DSCR rests on a single customer contract, or that the guarantor's liquidity is mostly in the borrowing entity, is reasoning, not extraction.
 - **Inputs:** about 43,000 tokens of file data across two calls, plus the 30,000-token credit policy as a cached prefix.
 - **Outputs:** a risk record with every claim citing the spread line, ratio or document it rests on.
@@ -79,7 +79,7 @@ DSCR, leverage, liquidity and global cash flow are computed in code from the ana
 
 ### memo drafter
 
-- **Job:** write the memo in the bank's committee template, one section per call: request and structure, borrower and management, industry, financial analysis, cash flow and repayment, collateral, guarantors, risks and mitigants.
+- **Job:** write the memo in your committee template, one section per call: request and structure, borrower and management, industry, financial analysis, cash flow and repayment, collateral, guarantors, risks and mitigants.
 - **Model:** Sonnet 5.5. Drafting from structured inputs into a fixed template does not need Opus.
 - **Inputs:** a cached 45,000-token prefix (template, house style, the approved spread and the risk record) and a short instruction per section.
 - **Outputs:** a draft memo in the origination system's document module.
@@ -173,7 +173,7 @@ Build a golden set of 150 past applications with their final analyst-approved sp
 Metrics:
 
 - **Field-level spread accuracy** on 40 key lines, against the final spread. Bar: 99% or better on revenue, EBITDA, interest, total debt and equity, 97% overall.
-- **Ratio agreement:** with the same approved spread, the code must match the bank's own ratios exactly.
+- **Ratio agreement:** with the same approved spread, the code must match your own ratios exactly.
 - **Verifier catch rate** on 200 deliberately seeded number errors in memos. Bar: 98%.
 - **Escalation rate.** Expect 20% to 35% of files to hit at least one escalation trigger.
 - **Cycle time** from complete package to committee-ready memo, and analyst minutes per file, measured in a shadow run.
@@ -181,14 +181,14 @@ Metrics:
 
 Run four weeks in shadow mode, with agents preparing files in parallel to the normal process. Go live only when the bars hold.
 
-Model risk management is the other gate. In the US, the Federal Reserve, OCC and FDIC replaced the older SR 11-7 guidance in April 2026 with [revised guidance, SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm). It leaves generative and agentic AI models out of its scope, but says a bank's own risk management and governance practices should still guide the controls for them. How to classify this workflow is the bank's own call. Either way, expect an independent validation of the design, the golden-set results, ongoing monitoring and change control for prompts and model versions. The bank's third-party risk management process will also want to review the API provider. Because the workflow prepares rather than decides, the committee's documented reasons remain the basis for any adverse action notice under the bank's existing ECOA and Regulation B process.
+Model risk management is the other gate. In the US, the Federal Reserve, OCC and FDIC replaced the older SR 11-7 guidance in April 2026 with [revised guidance, SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm). It leaves generative and agentic AI models out of its scope, but says a bank's own risk management and governance practices should still guide the controls for them. How to classify this workflow is your own call. Either way, expect an independent validation of the design, the golden-set results, ongoing monitoring and change control for prompts and model versions. Your third-party risk management process will also want to review the API provider. Because the workflow prepares rather than decides, the committee's documented reasons remain the basis for any adverse action notice under your existing ECOA and Regulation B process.
 
 ## the build plan
 
 - **Week 1.** Document taxonomy, spread template mapping, and access to the origination system and spreading tool sandboxes. Pull and anonymise the golden set.
 - **Week 2.** OCR pipeline, intake classifier, and the missing-items checklist to RMs.
 - **Week 3.** Spreading extractor with citations and footing checks. First accuracy run on the golden set.
-- **Week 4.** Bank statement analyst, ratio code, and the KYC, sanctions and bureau integrations through the bank's existing vendors.
+- **Week 4.** Bank statement analyst, ratio code, and the KYC, sanctions and bureau integrations through your existing vendors.
 - **Week 5.** Analyst review screen, risk analyst agent, and the escalation rules.
 - **Week 6.** Memo drafter and verifier in the committee template. Full golden-set evaluation and fixes.
 - **Weeks 7 to 8.** Shadow run on live files with two analysts. Start model risk documentation.

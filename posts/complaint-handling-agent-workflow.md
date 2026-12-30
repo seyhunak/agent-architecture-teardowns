@@ -11,11 +11,11 @@ tags: [agent-architecture, banking, complaint-handling, api-costs]
 
 A complaint reaches a retail bank through whichever door the customer found first. An email to the generic inbox. A form in the mobile app. A note typed by a call-centre agent mid-call. A paper form filled in at a branch, sometimes handwritten in Arabic. Each one starts a clock, and each one ends with a letter that has to explain what happened and what the bank will do about it.
 
-For a mid-sized UAE retail bank, I assume about 4,000 complaints a month: disputed card transactions, fees the customer didn't expect, failed transfers, ATMs that kept the cash, loan settlement figures, and service failures. Complaints officers log and classify them, case handlers investigate and draft, team leaders sign off, and a small MI team turns the month's cases into the regulatory return. At about 84 minutes of staff time per complaint, that is 5,600 hours a month.
+Start the design with the volume and the complaint mix. As a worked example under UAE rules, take 4,000 complaints a month: disputed card transactions, fees the customer didn't expect, failed transfers, ATMs that kept the cash, loan settlement figures, and service failures. Complaints officers log and classify them, case handlers investigate and draft, team leaders sign off, and a small MI team turns the month's cases into the regulatory return. At about 84 minutes of staff time per complaint, that is 5,600 hours a month.
 
-I designed an agent workflow that does the gathering, the first reading and the first draft. It never decides an outcome and never sends a letter. A case handler confirms every outcome, and a team leader signs every letter.
+The workflow does the gathering, the first reading and the first draft. It never decides an outcome and never sends a letter. A case handler confirms every outcome, and a team leader signs every letter.
 
-The bank here is a composite: the volumes and complaint mix are typical for a UAE retail bank of this size, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or regulatory advice; check every requirement with your compliance team and counsel.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not legal or regulatory advice; check every requirement with your compliance team and counsel.
 
 ## the process today
 
@@ -56,9 +56,9 @@ Code watches the complaints mailbox, the app form, the contact centre's case not
 
 ### regulatory clock (deterministic)
 
-Code starts the timer when the complaint is first received, not when it is logged. It sends the acknowledgement, tracks the bank's internal SLA and the deadline set by the applicable standard, and alerts the team leader before either is at risk.
+Code starts the timer when the complaint is first received, not when it is logged. It sends the acknowledgement, tracks your internal SLA and the deadline set by the applicable standard, and alerts the team leader before either is at risk.
 
-The Central Bank of the UAE's Consumer Protection Regulation and its accompanying Standards apply to licensed financial institutions and set expectations for how complaints are received, handled, resolved and reported. I don't hardcode any day count from memory. The bank's compliance team owns the deadlines as configuration, and the clock reads them from there.
+The Central Bank of the UAE's Consumer Protection Regulation and its accompanying Standards apply to licensed financial institutions and set expectations for how complaints are received, handled, resolved and reported. I don't hardcode any day count from memory. Your compliance team owns the deadlines as configuration, and the clock reads them from there.
 
 ### evidence gatherer
 
@@ -70,21 +70,21 @@ The Central Bank of the UAE's Consumer Protection Regulation and its accompanyin
 
 ### outcome recommender
 
-- **Job:** for standard and complex complaints, weigh the evidence pack against the product terms, the fee schedule and the bank's complaints policy, and recommend an outcome with a rationale that cites the evidence.
+- **Job:** for standard and complex complaints, weigh the evidence pack against the product terms, the fee schedule and your complaints policy, and recommend an outcome with a rationale that cites the evidence.
 - **Model:** Opus 5.5. Deciding whether a customer was told clearly enough about a fee, or whether a delay was the bank's fault or the beneficiary bank's, is judgement.
 - **Inputs:** about 9,000 tokens of evidence and complaint, and a 15,000-token policy pack.
 - **Guardrails:** the model never calculates money. If it recommends redress, it names the basis (refund these fees, recompute interest from this date) and code does the arithmetic from the fee schedule. A "not uphold" recommendation must answer every point the customer raised.
 
 ### letter drafter and verifier
 
-- **Job:** once the case handler has confirmed the outcome, draft the final response letter in the customer's language. It explains what the bank found, the outcome, any redress, and the escalation information the bank's policy requires, including that a customer who remains dissatisfied may refer the complaint to Sanadak, the UAE's independent ombudsman unit for banking and insurance complaints, under the conditions Sanadak sets.
-- **Model:** Sonnet 5.5, with a cached 8,000-token pack of approved templates and the bank's tone guide in Arabic and English.
+- **Job:** once the case handler has confirmed the outcome, draft the final response letter in the customer's language. It explains what the bank found, the outcome, any redress, and the escalation information your policy requires, including that a customer who remains dissatisfied may refer the complaint to Sanadak, the UAE's independent ombudsman unit for banking and insurance complaints, under the conditions Sanadak sets.
+- **Model:** Sonnet 5.5, with a cached 8,000-token pack of approved templates and your tone guide in Arabic and English.
 - **Verifier:** Haiku 5.5 checks every amount, date, account reference and card number fragment in the letter against the evidence pack and the redress calculation, and checks the required sections are present. A mismatch sends the letter back once, then to the case handler with the mismatch highlighted.
 - **Guardrails:** letters show only the last four digits of any card or account number. The drafter can't promise anything the confirmed outcome doesn't include.
 
 ### root-cause tagger and monthly summary
 
-- **Job:** on closure, tag a root cause from the bank's taxonomy (process failure, system error, staff error, third party, unclear disclosure, product design, customer error). Once a month, an Opus 5.5 call reads the aggregated tags and writes a trend summary for the complaints committee.
+- **Job:** on closure, tag a root cause from your taxonomy (process failure, system error, staff error, third party, unclear disclosure, product design, customer error). Once a month, an Opus 5.5 call reads the aggregated tags and writes a trend summary for the complaints committee.
 - **Model:** Haiku 5.5 through the Batch API; nobody needs the tags within the hour.
 - **Guardrails:** code builds the regulatory return from the records, and the head of complaints signs it off. The model drafts commentary, never reported figures.
 
@@ -175,7 +175,7 @@ Build a golden set of 1,200 closed complaints from the last 12 months, stratifie
 
 Run six weeks in shadow mode and go live only when the bars hold.
 
-Governance is the other gate. The bank stays responsible for every outcome under the Consumer Protection Regulation and Standards, and the regulator will expect it to explain how each decision was reached. Expect the workflow to fall under the bank's model risk management, with validation, monitoring and change control for prompts and model versions. Outsourcing and data-residency review of the API route comes before the pilot.
+Governance is the other gate. The bank stays responsible for every outcome under the Consumer Protection Regulation and Standards, and the regulator will expect it to explain how each decision was reached. Expect the workflow to fall under your model risk management, with validation, monitoring and change control for prompts and model versions. Outsourcing and data-residency review of the API route comes before the pilot.
 
 ## the build plan
 

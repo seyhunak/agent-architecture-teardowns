@@ -1,7 +1,7 @@
 ---
 title: "How I would design prior authorization as an agent workflow: the architecture and the API costs"
 date: 2026-11-10
-summary: Preparing 3,000 prior-authorization requests a month for a specialty practice with five Claude agents costs about $330 a month in API fees, modelled to save around 1,900 staff hours.
+summary: Preparing 3,000 prior-authorization requests a month with five Claude agents costs about $330 a month in API fees, modelled to save around 1,900 staff hours.
 short_title: "Prior authorization: agent architecture and API costs"
 description: "3,000 prior-auth requests a month prepared by five Claude agents: about $330 a month in API fees, ~1,900 hours saved."
 tags: [agent-architecture, healthcare, prior-authorization, api-costs]
@@ -11,11 +11,11 @@ tags: [agent-architecture, healthcare, prior-authorization, api-costs]
 
 Prior authorization is the queue that sits between a doctor ordering an MRI or a knee replacement and the patient actually getting it. Someone has to find out whether the payer wants an authorization, dig the right notes out of the chart, prove that the payer's criteria are met, submit it, and then chase it until a decision comes back.
 
-In a multi-site orthopaedics and imaging practice, that someone is a team of prior-auth coordinators. The practice I model here sends about 3,000 prior-auth requests a month: advanced imaging (MRI, CT), injections, physical therapy extensions, and surgery. Every delay shows up as a rescheduled patient or an empty scanner slot.
+That work usually falls to prior-auth coordinators. Start the design with the request volume and the service types. As a worked example under US rules, take 3,000 requests a month: advanced imaging (MRI, CT), injections, physical therapy extensions, and surgery. Every delay shows up as a rescheduled patient or an empty scanner slot.
 
-I redesigned the process on paper as a multi-agent workflow. Agents check requirements, assemble evidence and submit. A clinician signs off anything clinical, and no agent decides medical necessity. That decision stays with the payer, and the clinical judgement in the request stays with the clinician.
+In the design, agents check requirements, assemble evidence and submit. A clinician signs off anything clinical, and no agent decides medical necessity. That decision stays with the payer, and the clinical judgement in the request stays with the clinician.
 
-The practice here is a composite: the volumes are typical for a multi-site US specialty group, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal, compliance or medical advice; check every requirement with your compliance officer and counsel.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not legal, compliance or medical advice; check every requirement with your compliance officer and counsel.
 
 ## the process today
 
@@ -33,7 +33,7 @@ The practice here is a composite: the volumes are typical for a multi-site US sp
 | Record the auth number in the EHR and release the scheduling hold | PA coordinator | 2 |
 | **Total** | | **47** |
 
-At 3,000 requests a month, 47 minutes each is 2,350 staff hours a month, roughly 14 full-time coordinators. The minutes are my assumption for a practice of this shape, averaged across simple imaging requests and long surgical ones.
+At 3,000 requests a month, 47 minutes each is 2,350 staff hours a month, roughly 14 full-time coordinators. The minutes are my assumption, averaged across simple imaging requests and long surgical ones.
 
 The time goes into reading, not typing. In step 3 a coordinator scrolls a year of notes looking for "six weeks of conservative therapy", because that is what the payer's MRI policy asks for. Errors come from the same place: a request goes out without the therapy notes buried in a scanned PDF, the payer pends it, and the clock restarts. The other source is the requirement check. Auth lists change, and a missed requirement becomes a denied claim weeks later.
 
@@ -45,7 +45,7 @@ Four of the nine steps are deterministic code, not an LLM: intake, evidence gath
 
 ### order intake (deterministic code)
 
-It listens for new orders from the EHR over the practice's existing HL7 feed or FHIR API. It runs eligibility through the clearinghouse (X12 270/271) and looks the CPT code up in a payer auth table a coordinator maintains. Output: an order record with payer, plan, codes and a rules-table verdict.
+It listens for new orders from the EHR over your existing HL7 feed or FHIR API. It runs eligibility through the clearinghouse (X12 270/271) and looks the CPT code up in a payer auth table a coordinator maintains. Output: an order record with payer, plan, codes and a rules-table verdict.
 
 ### requirement router (Haiku 5.5)
 
@@ -140,7 +140,7 @@ At 3,000 requests a month, that is $330.49 a month in API costs, about $330. Wit
 | **Modelled hours saved**: 3,000 × 38 min | **1,900 hours** |
 | Labour value at $32/hour (loaded US prior-auth coordinator rate, my assumption) | $60,800 |
 
-The 38 minutes saved per request is 47 manual minutes minus about 9 minutes of human review (five for the coordinator, three for the clinician, and about one averaged for appeals). That is an expected figure on a composite workload, not a measured result. It also leaves out effects I would not promise, such as fewer pends or faster approvals. The model API is not the cost that matters; the build and the review time are.
+The 38 minutes saved per request is 47 manual minutes minus about 9 minutes of human review (five for the coordinator, three for the clinician, and about one averaged for appeals). That is an expected figure on an example workload, not a measured result. It also leaves out effects I would not promise, such as fewer pends or faster approvals. The model API is not the cost that matters; the build and the review time are.
 
 ## what it will get wrong
 
@@ -154,7 +154,7 @@ The 38 minutes saved per request is 47 manual minutes minus about 9 minutes of h
 
 ## how you know it works
 
-Before go-live I build a golden set of 400 closed requests from the practice's own history, with known outcomes, stratified by payer, service type (imaging, injection, therapy, surgery) and outcome (approved, pended, denied). Coordinators and a clinician label the correct requirement verdict and the correct criterion-by-criterion evidence for each.
+Before go-live, build a golden set of 400 closed requests from your own history, with known outcomes, stratified by payer, service type (imaging, injection, therapy, surgery) and outcome (approved, pended, denied). Coordinators and a clinician label the correct requirement verdict and the correct criterion-by-criterion evidence for each.
 
 Metrics:
 
@@ -162,7 +162,7 @@ Metrics:
 - **Criterion-level accuracy** of the matcher: found versus not found, and whether the citation is correct. Bar: 95%, with every hallucinated citation caught by the verbatim check.
 - **Field-level accuracy** of the packet against what a coordinator would submit. Bar: 98%.
 - **Escalation rate.** Expected 25 to 35% in the pilot. Too low suggests thresholds are loose; too high means no time is saved.
-- **Cycle time** from order to submission, and pends for more information per 100 submissions, compared against the practice's baseline.
+- **Cycle time** from order to submission, and pends for more information per 100 submissions, compared against your baseline.
 
 Then four weeks of shadow mode on live orders, where the agents build packets and coordinators submit their own, and the two are compared. Go-live is per service line and per payer, once that combination meets the bar.
 
@@ -175,7 +175,7 @@ Then four weeks of shadow mode on live orders, where the agents build packets an
 - **Week 5:** Submitter for two portals and fax. Status reader. End-to-end test on synthetic patients.
 - **Weeks 6 to 7:** Shadow mode on live imaging orders. Weekly accuracy review with coordinators and a clinician.
 - **Week 8:** Go-live for imaging on the payers that met the bar. Add injections and therapy.
-- **Weeks 9 to 10:** Appeal drafter, surgical requests (with full review), more payers. Hand over the runbook and the rules-table process to the practice.
+- **Weeks 9 to 10:** Appeal drafter, surgical requests (with full review), more payers. Hand over the runbook and the rules-table process to the team that will run them.
 
 ## run your own numbers
 

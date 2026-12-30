@@ -34,7 +34,8 @@ tags: [agent-architecture, <industry>, <process>, api-costs]
 
 These are reference architectures on a representative workload, not a named client's results.
 
-- Right under the intro, write one plain sentence saying so, for example: "The firm here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026."
+- Right under the intro, write one plain sentence saying so, for example: "The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026."
+- Never describe a company, real or invented ("the firm here is…"). Explain how to design the workflow, and give the volumes as a worked example ("As a worked example, take 1,500 cases a month…").
 - End that paragraph with a disclaimer that fits the topic, for example: "This is general information, not legal or compliance advice."
 - Never write as if the design is running ("I track", "I rebuilt"), and never call it autonomous.
 - If a design tracks results per person, say that this is workplace monitoring and that privacy and employment rules apply.
@@ -94,8 +95,8 @@ The Batch API takes 50% off every token class. Thinking tokens bill as output; i
 
 ## Style
 
-- Plain, direct, first person. Short sentences. Sentence case in body copy, lowercase headings.
+- Plain, direct, how-to voice. Short sentences. Sentence case in body copy, lowercase headings.
 - No hype words: revolutionary, game-changer, unlock, seamless, leverage, cutting-edge.
 - No emoji. No em-dash chains.
-- Never name a real company, client, vendor or product. Describe systems by category only: "the property management system", "the ERP", "a cloud OCR service", "the card networks", "the firm's licensed catastrophe model". The firm in each post is "a company", "a bank", "an MGA". Laws, regulators, public bodies and open standards (GDPR, the EU AI Act, FATF, ISO 20022, X12, HL7 FHIR, MedDRA) may be named. The one product the series is about, the Claude API and its models, stays named. Don't claim integrations that don't exist.
+- Never name a real company, client, vendor or product. Describe systems by category only: "the property management system", "the ERP", "a cloud OCR service", "the card networks", "your licensed catastrophe model". Write to the reader: "your policy", not "the firm's policy". Laws, regulators, public bodies and open standards (GDPR, the EU AI Act, FATF, ISO 20022, X12, HL7 FHIR, MedDRA) may be named. The one product the series is about, the Claude API and its models, stays named. Don't claim integrations that don't exist.
 - Regulatory mentions must be accurate and hedged. Name the regulation (for example HIPAA, GDPR, the EU AI Act, or CMS-0057-F for US prior authorization) only where you are confident it applies.

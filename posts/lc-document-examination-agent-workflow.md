@@ -11,11 +11,11 @@ tags: [agent-architecture, trade-finance, lc-document-examination, api-costs]
 
 A documentary credit pays against paper, not goods. When an exporter presents an invoice, bill of lading, packing list, certificate of origin, insurance certificate, inspection certificate and draft, the bank must decide whether they comply with the credit. UCP 600 Article 14(b) gives it a maximum of five banking days following the day of presentation. A late refusal, or a notice that misses a discrepancy, can leave the bank unable to refuse at all.
 
-The bank here is a mid-sized UAE commercial bank that issues import credits and acts as nominated or confirming bank on export credits. I assume about 2,000 presentations a month, averaging eight documents and 24 pages each. Checkers compare every document with the credit and with each other, following ISBP 821, the ICC's examination practice. Trade compliance screens every party, vessel, port and line of goods. At about 95 minutes of staff time per presentation, that is roughly 3,170 hours a month.
+Start the design with the number of presentations and pages. As a worked example under UAE rules, take 2,000 presentations a month across import and export credits, averaging eight documents and 24 pages each. Checkers compare every document with the credit and with each other, following ISBP 821, the ICC's examination practice. Trade compliance screens every party, vessel, port and line of goods. At about 95 minutes of staff time per presentation, that is roughly 3,170 hours a month.
 
 In this design, agents do the reading and propose discrepancies with citations. A checker decides every presentation, and a compliance officer clears every screening hit.
 
-The bank here is a composite: the volumes are typical for a mid-sized UAE trade finance operation, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or compliance advice; check every requirement against the current ICC texts and with counsel.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not legal or compliance advice; check every requirement against the current ICC texts and with counsel.
 
 ## the process today
 
@@ -61,13 +61,13 @@ The clerk still receives, stamps and scans the paper, about 5 minutes. Code regi
 
 ### rules engine and screening (deterministic)
 
-Code checks dates against the latest shipment date, presentation period and expiry; amounts against the credit and its tolerance; invoice arithmetic; insurance cover; originals; and every numeric field across documents. It also sends every party, bank, vessel IMO number, port and goods description to the bank's screening vendors: a name-screening service, a maritime data provider for vessel ownership, flag history and port calls, and the bank's dual-use and strategic goods lists. No model decides whether a name matches.
+Code checks dates against the latest shipment date, presentation period and expiry; amounts against the credit and its tolerance; invoice arithmetic; insurance cover; originals; and every numeric field across documents. It also sends every party, bank, vessel IMO number, port and goods description to your screening vendors: a name-screening service, a maritime data provider for vessel ownership, flag history and port calls, and your dual-use and strategic goods lists. No model decides whether a name matches.
 
 ### discrepancy examiner
 
 - **Job:** the judgement calls. Does the invoice's goods description correspond with the credit? Does the certificate of origin conflict with the bill of lading, or merely differ? Is a notation a clause that makes the bill unclean? Is a condition in 47A non-documentary, to be disregarded under Article 14(h)? It returns proposed discrepancies with citation, the UCP 600 article or ISBP 821 paragraph relied on, and a confidence score.
 - **Model:** Opus 5.5. A missed discrepancy means paying against non-compliant documents; a false one means a wrongful refusal.
-- **Inputs:** all extracted fields, the credit, the rules results and a cached 15,000-token examination guide written by the bank's senior checkers and keyed to ISBP 821.
+- **Inputs:** all extracted fields, the credit, the rules results and a cached 15,000-token examination guide written by your senior checkers and keyed to ISBP 821.
 - **Guardrails:** it proposes, never decides. Code rejects any proposal whose citation doesn't resolve. It also lists what it checked and found compliant.
 
 ### TBML reviewer
@@ -136,7 +136,7 @@ At 2,000 presentations the API bill is **about $624 a month** across 23,100 call
 | **Modelled hours saved** | **2,338.4 hours** |
 | Labour value at $40/hour | $93,536 |
 
-That is about $1.17 of running cost per presentation, excluding the name-screening licence the bank already pays for. The $40 is my blended, fully loaded UAE rate for checkers and compliance analysts, including housing and visa costs. The 24.85 minutes is 5 for the clerk's scan; checker review of 8 minutes on compliant presentations (45%) and 15 on discrepant ones (55%); 10 minutes of extraction fixes on 10%; 4 minutes of senior sign-off averaged; 12 minutes on the 15% with screening hits; and 15 on the 8% with red flags. The hours are capacity, not a headcount plan.
+That is about $1.17 of running cost per presentation, excluding the name-screening licence, which you probably already pay for. The $40 is my blended, fully loaded UAE rate for checkers and compliance analysts, including housing and visa costs. The 24.85 minutes is 5 for the clerk's scan; checker review of 8 minutes on compliant presentations (45%) and 15 on discrepant ones (55%); 10 minutes of extraction fixes on 10%; 4 minutes of senior sign-off averaged; 12 minutes on the 15% with screening hits; and 15 on the 8% with red flags. The hours are capacity, not a headcount plan.
 
 ## what it will get wrong
 
@@ -144,7 +144,7 @@ That is about $1.17 of running cost per presentation, excluding the name-screeni
 - **A cross-document miss on page 19.** The rules engine compares every numeric field across documents in code first, so the model isn't the only check.
 - **A misread stamp.** On-board notations are often stamped. Code verifies each cited value; anything unreadable goes to the checker with the image.
 - **A renamed vessel.** Screening runs on the IMO number, which stays with the hull. A missing IMO number opens a compliance task.
-- **Dual-use goods behind a generic description.** "Electronic components" in a category the bank marks sensitive always goes to compliance.
+- **Dual-use goods behind a generic description.** "Electronic components" in a category you mark sensitive always goes to compliance.
 - **Instructions hidden in a document.** Document text is data. No agent can honour, refuse, send or clear, so the worst case is a wrong proposal a checker reviews.
 - **The clock.** The day-four alert, the real-time fallback and the manual path mean a person always has the file in time.
 

@@ -11,11 +11,11 @@ tags: [agent-architecture, payments, chargeback-disputes, api-costs]
 
 Chargeback representment is a deadline job done by hand. A dispute lands in the PSP's portal with a reason code, a cardholder claim and a clock. Someone has to gather the evidence, decide whether to fight, and upload a response pack before the window closes. Miss it and the dispute is lost.
 
-The merchant here is a mid-sized US e-commerce business selling physical goods through one or two payment service providers (PSPs). It receives about 4,000 disputes a month across the major card networks. When the analysts' queue gets long, they accept cases they could have won.
+Start the design with the dispute volume and the share worth fighting. As a worked example, take 4,000 disputes a month on physical goods sold online in the US, arriving through one or two payment service providers (PSPs) and spread across the major card networks. When the analysts' queue gets long, winnable cases get accepted.
 
 Most of the work is fetching records, which is plain code. The models read claims and email threads, weigh grey cases and write rebuttals.
 
-The merchant here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or compliance advice; check the current card network rules and your processor agreement.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not legal or compliance advice; check the current card network rules and your processor agreement.
 
 ## the process today
 
@@ -36,7 +36,7 @@ The merchant here is a composite: the volumes are typical for the segment, and e
 
 These are blended averages. At 4,000 disputes that is about 1,533 hours a month, or nearly ten full-time analysts. I assume the team fights about 40% of disputes today.
 
-The time goes into lookups across the PSP portal, the order management system, carrier tracking, the helpdesk and the refund ledger. The errors come from there too. Each reason-code family wants different evidence, and a pack that answers the wrong claim loses. A refund issued last week gets missed, so the merchant fights a dispute it already paid. The customer's "it arrived, thanks" email sits in a thread nobody searched. And the processor's deadline is shorter than the network's, so cases expire in the queue.
+The time goes into lookups across the PSP portal, the order management system, carrier tracking, the helpdesk and the refund ledger. The errors come from there too. Each reason-code family wants different evidence, and a pack that answers the wrong claim loses. A refund issued last week gets missed, so someone fights a dispute that was already paid. The customer's "it arrived, thanks" email sits in a thread nobody searched. And the processor's deadline is shorter than the network's, so cases expire in the queue.
 
 ## the agent architecture
 

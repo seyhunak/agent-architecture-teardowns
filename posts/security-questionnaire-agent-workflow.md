@@ -9,13 +9,13 @@ tags: [agent-architecture, b2b-saas, security-questionnaires, api-costs]
 
 > Also published at https://seyhunakyurek.com/blog/security-questionnaire-agent-workflow
 
-Every enterprise deal at a B2B SaaS vendor reaches the same gate. The buyer's security team sends a questionnaire: a standard industry questionnaire workbook (short or long form), a cloud-controls questionnaire, a custom spreadsheet, a supplier portal, or the security section of an RFP in a .docx file. It has 100 to 400 questions, and the deal waits until it comes back.
+Most enterprise software deals reach the same gate. The buyer's security team sends a questionnaire: a standard industry questionnaire workbook (short or long form), a cloud-controls questionnaire, a custom spreadsheet, a supplier portal, or the security section of an RFP in a .docx file. It has 100 to 400 questions, and the deal waits until it comes back.
 
-The vendor here sells a mid-market SaaS product to US and European companies. It receives about 80 questionnaires a month, averaging 220 questions each. Security and GRC engineers answer them with help from sales engineers, engineering owners and, for the awkward ones, legal. Most questions have been answered before. Finding the old answer, checking it is still true, and getting the right person to approve the new ones is where the week goes.
+Start the design with the questionnaire volume and the answers you already have. As a worked example, take 80 questionnaires a month from US and European buyers, averaging 220 questions each. Security and GRC engineers answer them with help from sales engineers, engineering owners and, for the awkward ones, legal. Most questions have been answered before. Finding the old answer, checking it is still true, and getting the right person to approve the new ones is where the week goes.
 
 Most of the work here is retrieval and formatting, which is plain code. The models classify questions, draft from approved sources, research the gaps and read the finished questionnaire for contradictions. People approve anything new, changed, uncertain or binding, and nothing goes to a customer without a named sign-off.
 
-The vendor here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or audit advice.
+The volumes, minutes and hourly rates are example assumptions, so replace them with your own. API costs are computed from Claude API list prices on 10 November 2026. This is general information, not legal or audit advice.
 
 ## the process today
 
@@ -73,14 +73,14 @@ Code runs a hybrid search (keyword plus embeddings) over the library and returns
 
 - **Job:** adapt library candidates to the question actually asked, in the customer's answer type and length.
 - **Model:** Sonnet 5.5. Drafting from structured sources against a style guide.
-- **Inputs and outputs:** about eight questions per call with their candidates and evidence excerpts, plus a cached style guide and the company fact sheet (hosting regions, encryption standards, SSO and MFA support, retention periods, audit scope). Returns the answer, the library entries and sources used, whether it is verbatim, adapted or new, and a confidence score.
+- **Inputs and outputs:** about eight questions per call with their candidates and evidence excerpts, plus a cached style guide and a company fact sheet (hosting regions, encryption standards, SSO and MFA support, retention periods, audit scope). Returns the answer, the library entries and sources used, whether it is verbatim, adapted or new, and a confidence score.
 - **Guardrails:** a yes/no answer must be one of the allowed values, with any qualification in the comment column. Code diffs each adapted answer against its library source and marks material changes.
 
 ### consistency reviewer
 
 - **Job:** read the whole drafted questionnaire as the buyer will, and find what per-question drafting can't see: two answers that contradict each other, an answer that promises more than the contract template allows, a "yes" the evidence only partly supports, a roadmap item stated as a current capability, or a certification described more broadly than its scope.
 - **Model:** Opus 5.5. This is the judgement step, and an overcommitment here can end up in a contract.
-- **Inputs:** all questions and answers in compact form, plus a cached positions document: the standard notification windows and terms from the contract templates, the approved wording for audit and certification status, and a list of things the company never states.
+- **Inputs:** all questions and answers in compact form, plus a cached positions document: the standard notification windows and terms from the contract templates, the approved wording for audit and certification status, and a list of things you never state.
 - **Outputs:** a list of flagged answers with the reason and a risk level. No tools, no edits.
 
 On certifications, the system is deliberately conservative. A SOC 2 report is an attestation by an independent CPA firm against the Trust Services Criteria, covering a defined system and period; it is not a certification. An ISO/IEC 27001 certificate has a scope, and the Statement of Applicability lists which controls apply. The models never assert either from memory. Audit and certification facts come only from the fact sheet the GRC lead maintains, and every answer that mentions them is commitment-flagged.
