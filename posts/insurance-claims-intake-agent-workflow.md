@@ -1,9 +1,9 @@
 ---
-title: "I re-engineered P&C claims intake (first notice of loss) using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "I re-engineered motor and home claims intake (first notice of loss) using an autonomous agent workflow. Here is the exact architecture and the API costs."
 date: 2026-11-10
-summary: A five-agent FNOL intake workflow for 9,000 motor and home claims a month, modelled at about $0.28 of API cost per claim and $2,517 a month.
+summary: Taking first notice of loss on 9,000 motor and home claims a month with five Claude agents costs about $2,517 a month in API fees, modelled to save around 4,200 hours.
 short_title: "Claims intake (FNOL): agent architecture and API costs"
-description: "A five-agent FNOL intake workflow for 9,000 motor and home claims a month, at about $0.28 of API cost per claim."
+description: "9,000 motor and home claims a month taken in by five Claude agents: about $2,517 a month in API fees, ~4,200 hours saved."
 tags: [agent-architecture, insurance, claims-intake, api-costs]
 ---
 
@@ -13,13 +13,13 @@ First notice of loss is where every claim starts, and in most regional insurers 
 
 That someone is usually a claims assistant, and the queue never stops. When it backs up, customers wait, adjusters get thin files, and fraud signals sit unread in attachments.
 
-The workload I model here is a regional UK property and casualty insurer handling about 9,000 motor and home claims a month, arriving by email, web form and call-centre notes, with photos, police reports and repair estimates attached.
+The workload I model here is a regional UK general insurer (motor and home) handling about 9,000 claims a month, arriving by email, web form and call-centre notes, with photos, police reports and repair estimates attached.
 
 The insurer here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026.
 
 ## the process today
 
-![Before and after diagram of P&C first notice of loss intake: on the left, eight manual claims-assistant steps taking about 34 minutes per claim; on the right, a nine-step workflow of intake code, classifier, extractor, coverage-check, fraud-signal and triage agents, with a claims handler and adjuster as human checkpoints](../diagrams/insurance-claims-intake-agent-workflow.svg)
+![Before and after diagram of motor and home first notice of loss intake: on the left, eight manual claims-assistant steps taking about 34 minutes per claim; on the right, a nine-step workflow of intake code, classifier, extractor, coverage-check, fraud-signal and triage agents, with a claims handler and adjuster as human checkpoints](../diagrams/insurance-claims-intake-agent-workflow.svg)
 
 | step | who | minutes |
 |---|---|---|
@@ -31,7 +31,7 @@ The insurer here is a composite: the volumes are typical for the segment, and ev
 | Check fraud indicators: recent inception, late notice, prior claims, story fit | Claims assistant | 3 |
 | Set the severity band and route to an adjuster queue | Claims assistant | 2 |
 | Send the acknowledgement and request missing documents | Claims assistant | 2 |
-| **total** | | **34** |
+| **Total** | | **34** |
 
 At 9,000 claims a month that is 5,100 hours of intake work, roughly 36 people at 140 productive hours each. The time goes into two places. The first is re-keying: the claim set-up step alone is 8 minutes of copying dates, registration numbers and addresses from free text into the claims system. The second is reading wording, where an assistant has to hold the loss facts in their head while scanning a 40-page policy document for the escape-of-water exclusion or the unattended-vehicle clause. The errors cluster there too: transposed registrations, a loss date taken from the email instead of the narrative, an endorsement nobody opened, a prior claim never connected.
 
@@ -76,7 +76,7 @@ An API call to the policy administration system (a commercial core insurance pla
 
 ### fraud-signal agent
 
-- **Job:** collect fraud indicators so a person can judge them. Code first: a rules engine checks inception within 30 days of loss, late notification, prior claims of the same type, cover changes shortly before the loss, photo dates that predate the stated loss, and matches against the insurer's industry fraud database checks (in the UK, typically the CUE and IFD lookups the insurer already runs). Then the model reads the narrative against the evidence for inconsistencies the rules cannot see.
+- **Job:** collect fraud indicators so a person can judge them. Code first: a rules engine checks inception within 30 days of loss, late notification, prior claims of the same type, cover changes shortly before the loss, photo dates that predate the stated loss, and matches against the industry claims-history and fraud databases the insurer already queries. Then the model reads the narrative against the evidence for inconsistencies the rules cannot see.
 - **Model:** Sonnet 5.5, through the Batch API. The rules run instantly and are what triage uses; the narrative review can wait a few hours, because nothing is paid or refused at intake. Most batches return within an hour.
 - **Inputs:** the extracted record, rule hits, claim history, the insurer's fraud indicator guide (cached).
 - **Outputs:** a score band (low, medium, high) with each indicator and its evidence.
@@ -124,9 +124,11 @@ Per claim, with the cached part of each prompt shown separately:
 | Coverage-check | Opus 5.5 | 6,000 | 30,000 | 4,500 | $0.1632 |
 | Fraud-signal (Batch API) | Sonnet 5.5 | 12,000 | 5,000 | 2,700 | $0.0282 |
 | Triage | Haiku 5.5 | 5,000 | 4,000 | 800 | $0.0010 |
-| **subtotal** | | | | | **$0.2590** |
+| **Subtotal** | | | | | **$0.2590** |
 | Retries (8% allowance) | | | | | $0.0207 |
-| **total per claim** | | | | | **$0.2797** |
+| **Total per claim** | | | | | **$0.2797** |
+
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
 
 "Input tokens" here is the uncached part: the notice, documents, photos and extracted record. The extractor's 18,000 includes four photos at roughly 1,600 tokens each. Output includes a thinking allowance: about 1,000 tokens for the extractor, 3,000 for coverage, 1,500 for fraud.
 
@@ -140,16 +142,16 @@ At 9,000 claims a month: 9,000 × $0.2797 = **$2,517 a month** in API spend. The
 
 | item | monthly |
 |---|---|
-| Claude API (modelled above) | $2,517 |
+| Claude API (all agents) | $2,517 |
 | OCR, about 108,000 pages at $1.50 per 1,000 (estimate) | $162 |
 | Hosting for intake, queue and review UI (estimate) | $400 |
 | Document and photo storage (estimate) | $150 |
 | Observability and logging (estimate) | $250 |
-| **total running cost** | **$3,479** |
-| Intake hours today (34 min × 9,000) | 5,100 h |
-| Human hours after (6 min × 9,000) | 900 h |
-| **modelled hours saved** | **4,200 h** |
-| Labour value at $32 an hour, fully loaded UK claims assistant (assumption) | $134,400 |
+| **Total running cost** | **$3,479** |
+| Intake time today (34 min × 9,000) | 5,100 hours |
+| Human time after (6 min × 9,000) | 900 hours |
+| **Modelled hours saved** | **4,200 hours** |
+| Labour value at $32/hour, fully loaded UK claims assistant (assumption) | $134,400 |
 
 That labour value is capacity, not cash; some of it goes to faster contact on serious claims. The all-in running cost works out to about $0.39 per claim against about $18 of assistant time per claim today.
 
@@ -197,7 +199,7 @@ Then a two-week shadow run on live claims, where the workflow runs alongside the
 
 ## run your own numbers
 
-Plug this workload into the [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=48600&input=18600&output=2220&cached=52&batch=20). The link pre-fills 48,600 calls a month (five agent calls per claim plus retries), an average of 18,600 input and 2,220 output tokens per call, 52% of input cached and 20% of calls batched. It prices everything at one model, so treat it as a rough check against the per-agent table above.
+Plug this workload into the [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=48600&input=18600&output=2220&cached=52&batch=20). The link pre-fills 48,600 calls a month (five agent calls per claim plus retries), an average of 18,600 input and 2,220 output tokens per call, 52% of input cached and 20% of calls batched. It prices every call at Sonnet 5.5, so it shows about $1,801 a month against $2,517 in the table above, where the Opus coverage check dominates. [Priced on its own at Opus 5.5](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-opus-5-5&requests=9000&input=36000&output=4500&cached=83&batch=0&writes=2700) (9,000 calls, 36,000 input and 4,500 output tokens each, the 30,000-token wording cached and rewritten on 30% of calls), the coverage check comes to about $1,487, against $1,469 in the table before retries.
 
 To see whether your own intake process is a good candidate, try the [agent workflow fit scorer](https://seyhunakyurek.com/tools/agent-workflow-fit-scorer).
 

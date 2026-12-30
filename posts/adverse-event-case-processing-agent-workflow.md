@@ -139,6 +139,8 @@ Token counts are per call. Cost per unit is the average cost per call times the 
 | Narrative writer (1 call, 60% batch) | Sonnet 5.5 | 4,000 | 3,000 | 1,200 | $0.015758 |
 | **Total per case** | | | | | **$0.121333** |
 
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
+
 The assessor row, worked through. A batched call: 4,000 uncached input tokens at $4.00 per million is $0.016. The 10,000 cached tokens bill at 95% cache reads ($0.20) and 5% writes ($5.00), an effective $0.44 per million, so $0.0044. The 2,000 output tokens at $20.00 per million are $0.040. That is $0.0604, halved by the Batch API to $0.0302. A real-time call has the same tokens but 80% of its cache tokens are writes, an effective $4.04 per million, so it costs $0.0964. With 60% of calls batched the average call is $0.05668. At 1.05 calls per case that is $0.059514 per case, or $89.27 a month.
 
 At 1,500 cases the API bill is **$182.00 a month**, about 12 cents a case: the assessor $89.27, the extractor $46.23, the narrative writer $23.64, the coder $21.33, triage $1.13 and the duplicate adjudicator $0.40. Without caching or batching the same workload would cost about $308.
@@ -203,7 +205,7 @@ The system is part of your pharmacovigilance system, so it needs to be validated
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=8700&input=8836&output=1324&cached=56&batch=50) is pre-filled with this workload averaged across agents: 8,700 calls a month, 8,836 input and 1,324 output tokens per call, 56% of input cached, 50% of calls batched. It prices every call at Sonnet 5.5, so it reads differently from the mixed-model table above.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=8700&input=8836&output=1324&cached=56&batch=50) is pre-filled with this workload averaged across agents: 8,700 calls a month, 8,836 input and 1,324 output tokens per call, 56% of input cached, 50% of calls batched. It prices every call at Sonnet 5.5, so it shows about $143 a month against $182 in the table above. The Opus seriousness and expectedness assessor is the largest line; [priced on its own at Opus 5.5](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-opus-5-5&requests=1575&input=14000&output=2000&cached=71&batch=60&writes=551) (1,575 calls, 14,000 input and 2,000 output tokens each, 71% cached, 60% batched) it comes to about $83, against $89.27 in the table; the gap is the estimator's simpler cache-write model.
 
 The golden set only earns its keep if you can tell a real improvement from noise. When MedDRA moves to a new version, or you change the assessor prompt, the [LLM eval A/B test calculator](https://seyhunakyurek.com/tools/llm-eval-ab-test-calculator) takes the old and new runs on the same 800 cases and uses a paired McNemar test to say whether B really beats A, and how many cases you need before you can trust the answer.
 

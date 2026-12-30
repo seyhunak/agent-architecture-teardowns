@@ -22,8 +22,8 @@
       { "agent": "Clause classifier", "model": "Haiku 5.5", "kind": "agent", "task": "Label each clause against the clause taxonomy, with a confidence score" },
       { "agent": "Playbook comparison", "model": "Sonnet 5.5", "kind": "agent", "task": "Compare each clause with the standard and fallback positions; quote every deviation" },
       { "agent": "Coverage checks", "kind": "system", "task": "Flag missing required clauses, verify quotes word for word, apply the approval matrix" },
-      { "agent": "Redline drafter", "model": "Sonnet 5.5", "kind": "agent", "task": "Draft standard redlines from approved fallback wording in the clause library" },
-      { "agent": "Redline drafter", "model": "Opus 5.5", "kind": "agent", "task": "Draft non-standard redlines: limitation of liability, indemnity, data protection" },
+      { "agent": "Redline drafter, standard", "model": "Sonnet 5.5", "kind": "agent", "task": "Draft standard redlines from approved fallback wording in the clause library" },
+      { "agent": "Redline drafter, non-standard", "model": "Opus 5.5", "kind": "agent", "task": "Draft non-standard redlines: limitation of liability, indemnity, data protection" },
       { "agent": "Risk summariser", "model": "Sonnet 5.5", "kind": "agent", "task": "Write the risk note for the lawyer and the deal owner, with approvals needed" },
       { "agent": "Commercial lawyer", "kind": "human", "task": "Sign off every redline before it leaves; full review of MSAs and off-playbook asks" },
       { "agent": "CLM write-back", "kind": "system", "task": "Write tracked changes, clause metadata, approvals and the reviewer to the CLM" }

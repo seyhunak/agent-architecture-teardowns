@@ -25,7 +25,8 @@
       { "agent": "Validator", "kind": "system", "task": "Recompute rent steps and escalations, check date order and square footage" },
       { "agent": "Lease administrator", "kind": "human", "task": "Approve or correct flagged fields with the cited clause side by side" },
       { "agent": "Writer", "kind": "system", "task": "Post the approved abstract to the property management system, set reminders" },
-      { "agent": "Property accountant", "kind": "human", "task": "Confirm the recurring charges before the first invoice runs" }
+      { "agent": "Property accountant", "kind": "human", "task": "Confirm the recurring charges before the first invoice runs" },
+      { "agent": "Summary agent", "model": "Haiku 5.5", "kind": "agent", "task": "Overnight, by Batch API: write a one-page plain-language summary for the asset manager" }
     ]
   }
 }

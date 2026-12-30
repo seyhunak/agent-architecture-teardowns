@@ -31,7 +31,7 @@ The bank here is a composite: the volumes are typical for a mid-sized UAE trade 
 | Review trade-based money laundering red flags: pricing, routing, customer profile | Trade compliance analyst | 7 |
 | Four-eyes review of the examination; decide to honour or refuse | Senior checker | 10 |
 | Draft the refusal notice or waiver request, or the settlement instruction (averaged) | Document checker | 8 |
-| **total** | | **95** |
+| **Total** | | **95** |
 
 Most of the checker's 46 minutes is comparison. "About" allows 10% either way under Article 30. The invoice must describe the goods as the credit does (Article 18(c)); other documents may use general terms that don't conflict (Article 14(e)). Insurance must cover at least 110% of the CIF or CIP value from no later than shipment (Article 28). None of this is hard alone. The errors come from volume and from data spread over eight documents: a port spelled two ways, a weight that differs between packing list and bill of lading. Checkers also over-call. Under ISBP 821, a typing error that doesn't affect meaning is not a discrepancy, and a refusal for one costs a customer argument. Compliance has the opposite problem: a vessel that changed its name looks clean on paper.
 
@@ -103,24 +103,26 @@ Code checks dates against the latest shipment date, presentation period and expi
 
 ## the api costs
 
-Tokens are per call; cost is per presentation. The input column includes cached tokens. Output includes thinking: about 2,500 tokens for the examiner and 500 to 600 for the Sonnet steps.
+Tokens are per call; cost is per presentation. Output includes thinking: about 2,500 tokens for the examiner and 500 to 600 for the Sonnet steps.
 
 Presentations are processed in half-hourly waves, so prefixes stay warm. I assume one cache write per 10 calls for the classifier and examiner, one per eight extractor calls (the credit terms are written once per presentation), one per four drafter calls, and one per five TBML calls, since batch cache hits are best effort. Only the TBML review is batched; everything else is on the checker's critical path.
 
 | agent | model | input tokens | cached input tokens | output tokens | cost per unit |
 |---|---|---|---|---|---|
-| Document classifier (1 call) | Haiku 5.5 | 9,200 | 2,000 | 400 | $0.000963 |
-| Field extractor (8 calls) | Sonnet 5.5 | 9,400 | 7,000 | 1,000 | $0.140800 |
-| Discrepancy examiner (1 call) | Opus 5.5 | 28,500 | 15,000 | 4,000 | $0.144200 |
-| TBML reviewer (1 call, batch) | Sonnet 5.5 | 9,000 | 4,000 | 1,200 | $0.012160 |
-| Notice drafter (0.55 calls) | Sonnet 5.5 | 7,000 | 3,000 | 1,500 | $0.013805 |
-| **total per presentation** | | | | | **$0.311928** |
+| Document classifier (1 call) | Haiku 5.5 | 7,200 | 2,000 | 400 | $0.000963 |
+| Field extractor (8 calls) | Sonnet 5.5 | 2,400 | 7,000 | 1,000 | $0.140800 |
+| Discrepancy examiner (1 call) | Opus 5.5 | 13,500 | 15,000 | 4,000 | $0.144200 |
+| TBML reviewer (1 call, batch) | Sonnet 5.5 | 5,000 | 4,000 | 1,200 | $0.012160 |
+| Notice drafter (0.55 calls) | Sonnet 5.5 | 4,000 | 3,000 | 1,500 | $0.013805 |
+| **Total per presentation** | | | | | **$0.311928** |
+
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
 
 The examiner row, worked through: 13,500 uncached input tokens at $4.00 per million is $0.054. The 15,000 cached tokens bill at 90% reads ($0.20) and 10% writes ($5.00), an effective $0.68 per million, so $0.0102. The 4,000 output tokens at $20.00 per million are $0.080. That is $0.1442 a call, one call per presentation, $288.40 a month.
 
 At 2,000 presentations the API bill is **about $624 a month** across 23,100 calls: examiner $288.40, extractor $281.60, drafter $27.61, TBML reviewer $24.32, classifier $1.93. The drafter's 0.55 assumes 55% of presentations are discrepant. Without caching or batching it would be about $943.
 
-| line | monthly |
+| item | monthly |
 |---|---|
 | Claude API (all agents) | $623.86 |
 | OCR, about 48,000 pages (estimate) | $72 |
@@ -128,7 +130,7 @@ At 2,000 presentations the API bill is **about $624 a month** across 23,100 call
 | Document and audit log storage (estimate) | $150 |
 | Observability and LLM tracing (estimate) | $400 |
 | Vessel and price reference data (estimate) | $600 |
-| **total running cost** | **$2,345.86** |
+| **Total running cost** | **$2,345.86** |
 | Staff time today (95 min × 2,000) | 3,166.7 hours |
 | Staff time after (24.85 min × 2,000) | 828.3 hours |
 | **Modelled hours saved** | **2,338.4 hours** |
@@ -148,7 +150,7 @@ That is about $1.17 of running cost per presentation, excluding the name-screeni
 
 ## how you know it works
 
-Build a golden set of 600 past presentations from the last 18 months, stratified by product (import, export, confirmed), goods and outcome, including every disputed refusal and every compliance hit. Two senior checkers, ideally CDCS-qualified, examine each independently and agree a reference answer. Seed 100 documents with known discrepancies and 50 with known non-discrepancies, such as harmless typing errors.
+Build a golden set of 600 past presentations from the last 18 months, stratified by product (import, export, confirmed), goods and outcome, including every disputed refusal and every compliance hit. Two senior checkers, ideally holding a documentary-credit specialist qualification, examine each independently and agree a reference answer. Seed 100 documents with known discrepancies and 50 with known non-discrepancies, such as harmless typing errors.
 
 The bar for go-live:
 
@@ -175,7 +177,7 @@ Governance is the other gate. The bank stays responsible for its examination and
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=23100&input=10887&output=1249&cached=63&batch=9) is pre-filled with this workload averaged across agents: 23,100 calls a month, 10,887 input and 1,249 output tokens per call, 63% of input cached, 9% of calls batched. It prices every call at Sonnet 5.5, so it reads differently from the mixed-model table.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=23100&input=10887&output=1249&cached=63&batch=9) is pre-filled with this workload averaged across agents: 23,100 calls a month, 10,887 input and 1,249 output tokens per call, 63% of input cached, 9% of calls batched. It prices every call at Sonnet 5.5, so it shows about $473 a month against $624 in the table above. The Opus discrepancy examiner is the largest line; [priced on its own at Opus 5.5](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-opus-5-5&requests=2000&input=28500&output=4000&cached=53&batch=0&writes=200) (2,000 calls, 28,500 input and 4,000 output tokens each, 53% cached, nothing batched) it comes to about $288, the same as the table.
 
 To measure how often the examiner agrees with your checkers beyond chance, use the [LLM judge agreement calculator](https://seyhunakyurek.com/tools/llm-judge-agreement-calculator), which computes Cohen's kappa from paired calls. To size the checker and compliance queues, use the [human review staffing calculator](https://seyhunakyurek.com/tools/human-review-staffing-calculator).
 

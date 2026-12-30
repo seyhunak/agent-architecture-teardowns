@@ -23,7 +23,7 @@ Don't touch any other file.
 ---
 title: "I re-engineered <process> using an autonomous agent workflow. Here is the exact architecture and the API costs."
 date: 2026-11-10
-summary: <one or two plain sentences, under 200 characters, with the headline number>
+summary: <one sentence, under 200 characters: "<Doing N things> a month with <n> Claude agents costs about $X a month in API fees, modelled to save around H hours.">
 short_title: "<Process>: agent architecture and API costs"   # 60 characters max: <title>, og:title, the social card
 description: "<the summary cut to 125 characters max>"        # meta and social description
 tags: [agent-architecture, <industry>, <process>, api-costs]
@@ -55,17 +55,24 @@ The post is about 1,800–2,600 words of markdown. No raw HTML: it gets stripped
    - Where the human checkpoints sit and what triggers escalation (confidence thresholds, value limits, policy rules).
 5. `## the exact flow`: a numbered list, end to end, including retries and failure handling.
 6. `## the api costs`
-   - A table per unit of work (one lease, one claim, …) with columns `agent | model | input tokens | cached input tokens | output tokens | cost per unit`. Then the monthly total at the stated volume.
+   - A table per unit of work (one lease, one claim, …) with columns `agent | model | input tokens | cached input tokens | output tokens | cost per unit`, ending in a bold `**Total per <unit>**` row. Then the monthly total at the stated volume.
+   - Column convention (one meaning across every post):
+     - `input tokens` is **uncached input only**, billed at the base input rate. Never include the cached prefix in it.
+     - `cached input tokens` is the cached prefix, billed at the cache-read rate, with cache writes amortised into it (for example "one write per 20 calls", an effective blended rate stated in the prose).
+     - When a post prices cache writes per call instead of amortising them (a tool loop, or a batch with no assumed hits), show them in the input column as `N + M write`; the cached column then holds cache reads only.
+     - Put this line directly under every cost table, word for word: `Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.`
    - Show the arithmetic once in prose for one row.
    - Apply prompt caching where a stable system prompt or policy document repeats. Cache reads are billed at the cache-read rate; amortise the cache writes.
    - Apply the Batch API (50% off every token class) only to steps that can wait hours, and say which ones.
-   - Then a short table: monthly API cost, other running costs (OCR, hosting, storage, observability, as labelled estimates), modelled hours saved, and labour value at the stated rate.
+   - Then a short table with the header `item | monthly`: `Claude API (all agents)`, other running costs labelled `(estimate)` (OCR, hosting, storage, observability), a bold `**Total running cost**` row, staff time today and after, a bold `**Modelled hours saved**` row in hours, and `Labour value at $N/hour`.
+   - OCR is priced at $1.50 per 1,000 pages ($0.0015 a page) unless the post says why it differs.
    - Compute every number with `node -e` before writing it, and make sure totals add up.
 7. `## what it will get wrong`: concrete failure modes and how each is caught.
 8. `## how you know it works`: an evaluation plan with a golden set, its size, the metrics (field-level accuracy, escalation rate, cycle time), and the acceptance bar before go-live.
 9. `## the build plan`: a week-by-week plan, 6–10 weeks, for pilot to production.
 10. `## run your own numbers`: link the free tools.
-    - Link `/tools/ai-token-cost-estimator` with query params that pre-fill this post's workload: `?model=<model id>&requests=<API calls per month>&input=<avg input tokens>&output=<avg output tokens>&cached=<% of input cached>&batch=<% of calls batched>`.
+    - Link `/tools/ai-token-cost-estimator` with query params that pre-fill this post's workload: `?model=<model id>&requests=<API calls per month>&input=<avg input tokens>&output=<avg output tokens>&cached=<% of input cached>&batch=<% of calls batched>&writes=<cache writes per month>`. The estimator's `input` is total input per call, including the cached share (unlike the cost table's column).
+    - The estimator prices every call at one model. Say which model the link uses and state the figure it shows next to the table's total. If an Opus step is the largest line, add a second link that prices that step alone with `model=claude-opus-5-5`, and give both figures.
     - Link one other relevant tool: `/tools/agent-workflow-fit-scorer`, `/tools/ai-build-vs-buy-calculator`, `/tools/ai-accuracy-proof-calculator`, or `/tools/eu-ai-act-compliance-auditor`.
     - Close with one line pointing to `/contact`.
 

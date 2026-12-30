@@ -31,7 +31,7 @@ The bank here is a composite: the volumes and false-positive rate are typical fo
 | Re-review a 10% sample of closed alerts (20 min each) | QA reviewer | 2 |
 | Investigate the 10% escalated (180 min each) | L2 investigator | 18 |
 | Write the STR narrative, decide and file for the 2% reported (150 min each) | Investigator and MLRO | 3 |
-| **total** | | **60** |
+| **Total** | | **60** |
 
 Most of an L1 analyst's 37 minutes is retrieval, not judgement: opening four or five systems, exporting transactions to a spreadsheet, running searches. Errors come from the same place. Under backlog pressure, rationales become boilerplate ("activity consistent with profile") that does not say what was checked, which is exactly what an internal audit or regulator picks apart. The opposite failure is a pattern spread across related accounts, each alert closed separately.
 
@@ -75,7 +75,7 @@ Sanctions, PEP and watch-list screening runs through the bank's existing screeni
 
 ### case and STR drafter
 
-- **Job:** write a case summary for each escalated alert, and, when an investigator recommends filing (about 150 cases a month), draft the STR narrative in the structure the bank uses for the FIU's reporting system, goAML in the UAE.
+- **Job:** write a case summary for each escalated alert, and, when an investigator recommends filing (about 150 cases a month), draft the STR narrative in the structure the bank uses for the FIU's reporting system.
 - **Model:** Sonnet 5.5.
 - **Guardrails:** it never contacts the customer or relationship manager. Investigators write any request for information themselves, because a careless question can amount to tipping off.
 
@@ -104,11 +104,11 @@ QA keeps sampling 10% of closes.
 6. The L1 analyst works the queue and confirms, overturns or escalates. Every override is logged with a reason.
 7. For escalations, linked alerts are grouped into one case and the drafter writes the summary when the investigator opens it.
 8. If the investigator recommends filing, the drafter writes the STR narrative and the verifier checks it.
-9. The MLRO decides and, if filing, submits through goAML. Every prompt, output, model version, override and decision is kept with the case.
+9. The MLRO decides and, if filing, submits it on the FIU portal. Every prompt, output, model version, override and decision is kept with the case.
 
 ## the api costs
 
-Tokens are per call. Cost is per alert, weighted by how many alerts reach that agent. "Input" is uncached input plus cache writes; "cached" is cache reads.
+Tokens are per call. Cost is per alert, weighted by how many alerts reach that agent.
 
 | agent | model | input tokens | cached input tokens | output tokens | cost per unit |
 |---|---|---|---|---|---|
@@ -120,7 +120,9 @@ Tokens are per call. Cost is per alert, weighted by how many alerts reach that a
 | Case summary drafter (0.1 calls) | Sonnet 5.5 | 25,000 + 5,000 write | 0 | 2,500 | $0.00875 |
 | STR narrative drafter (0.025 calls) | Sonnet 5.5 | 29,500 + 6,000 write | 0 | 3,000 | $0.00260 |
 | Verifier (1.125 calls) | Haiku 5.5 | 8,000 + 160 write | 2,000 | 400 | $0.00117 |
-| **total per alert** | | | | | **$0.06487** |
+| **Total per alert** | | | | | **$0.06487** |
+
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
 
 At 6,000 alerts a month, that is **$389.22 a month** in API cost, across about 23,700 calls.
 
@@ -133,16 +135,16 @@ Assumptions:
 - **Thinking.** Output includes about 2,000 thinking tokens for the recommender and 1,000 to 1,500 for Sonnet calls.
 - **Without caching or batch,** the workload costs about $0.11 per alert, or $662.76 a month.
 
-| line | monthly |
+| item | monthly |
 |---|---|
-| API cost (above) | $389.22 |
-| Hosting and queue workers, est. | $500 |
-| Evidence pack and log storage, est. | $150 |
-| Observability and LLM tracing, est. | $400 |
-| News search API for adverse media, est. | $300 |
-| **total running cost** | **$1,739.22** |
-| Modelled staff time saved: (60 − 16.7) min × 6,000 alerts | 4,330 hours |
-| Labour value at a blended fully loaded UAE rate of $40 per hour | $173,200 |
+| Claude API (all agents) | $389.22 |
+| Hosting and queue workers (estimate) | $500 |
+| Evidence pack and log storage (estimate) | $150 |
+| Observability and LLM tracing (estimate) | $400 |
+| News search API for adverse media (estimate) | $300 |
+| **Total running cost** | **$1,739.22** |
+| **Modelled hours saved**: (60 − 16.7) min × 6,000 alerts | **4,330 hours** |
+| Labour value at $40/hour (blended, fully loaded, UAE) | $173,200 |
 
 That is about 29 cents of running cost per alert. The $40 rate is my UAE assumption for analysts, investigators and QA, including housing and visa costs. The 16.7 minutes is 70% × 3 + 20% × 12 + 10% × 90, plus 2% × 60 for MLRO review and 2 for QA. The hours are capacity, not a headcount plan.
 
@@ -181,7 +183,7 @@ Governance is the other gate. Under UAE AML/CFT law and Central Bank guidance, t
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=23700&input=14973&output=1090&cached=11&batch=43) is pre-filled with this workload: about 23,700 calls a month, 14,973 average input and 1,090 output tokens per call, 11% of input cached and 43% of calls batched. It prices everything at one model, so it approximates the mixed table.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=23700&input=14973&output=1090&cached=11&batch=43) is pre-filled with this workload: about 23,700 calls a month, 14,973 average input and 1,090 output tokens per call, 11% of input cached and 43% of calls batched. It prices every call at Sonnet 5.5, so it shows about $703 a month against $389 in the table above, where most calls are Haiku. The Opus disposition recommender is the largest line; [priced on its own at Opus 5.5](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-opus-5-5&requests=2400&input=22000&output=3000&cached=55&batch=100&writes=2400) (2,400 calls, 22,000 input and 3,000 output tokens each, the 12,000-token standard cached and written on every call, all batched) it comes to about $195, against $192 in the table.
 
 To size the investigator queue the escalated alerts land in, use the [human review staffing calculator](https://seyhunakyurek.com/tools/human-review-staffing-calculator). To see what routing the easy false positives to Haiku saves against a single tier, try the [AI model routing calculator](https://seyhunakyurek.com/tools/ai-model-routing-calculator).
 

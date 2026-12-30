@@ -118,12 +118,14 @@ Token counts are per call. Cost per unit is the per-call cost times the share of
 
 | agent | model | input tokens | cached input tokens | output tokens | cost per unit |
 |---|---|---|---|---|---|
-| Classifier (35%, real time) | Haiku 5.5 | 3,000 | 2,000 | 150 | $0.000072 |
-| Extractor (35%, batch) | Sonnet 5.5 | 9,000 | 4,000 | 2,000 | $0.005404 |
-| GL fallback (10%, batch) | Haiku 5.5 | 2,500 | 2,000 | 200 | $0.000009 |
-| Contract interpreter (12%, batch) | Opus 5.5 | 14,000 | 8,000 | 3,200 | $0.005491 |
-| Dispute drafter (6%, batch) | Sonnet 5.5 | 7,000 | 3,000 | 1,500 | $0.000710 |
+| Classifier (35%, real time) | Haiku 5.5 | 1,000 | 2,000 | 150 | $0.000072 |
+| Extractor (35%, batch) | Sonnet 5.5 | 5,000 | 4,000 | 2,000 | $0.005404 |
+| GL fallback (10%, batch) | Haiku 5.5 | 500 | 2,000 | 200 | $0.000009 |
+| Contract interpreter (12%, batch) | Opus 5.5 | 6,000 | 8,000 | 3,200 | $0.005491 |
+| Dispute drafter (6%, batch) | Sonnet 5.5 | 4,000 | 3,000 | 1,500 | $0.000710 |
 | **Total per invoice** | | | | | **$0.011686** |
+
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
 
 The extractor row, worked through: 5,000 uncached input tokens at $2.00 per million is $0.010. The 4,000 cached tokens bill at 95% cache reads ($0.10) and 5% writes ($2.50), an effective $0.22 per million, so $0.00088. The 2,000 output tokens at $10.00 per million are $0.020. That is $0.03088 per call, halved by batching to $0.01544. On 35% of invoices it adds $0.005404 per invoice, or $135.10 a month.
 
@@ -185,7 +187,7 @@ After go-live, analyst decisions feed the golden set monthly, and it is re-run a
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=24500&input=6684&output=1272&cached=53&batch=64) is pre-filled with this workload averaged across agents: 24,500 calls a month, 6,684 input and 1,272 output tokens per call, 53% of input cached, 64% of calls batched. It prices every call at Sonnet 5.5, so it reads higher than the mixed-model table above.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=24500&input=6684&output=1272&cached=53&batch=64) is pre-filled with this workload averaged across agents: 24,500 calls a month, 6,684 input and 1,272 output tokens per call, 53% of input cached, 64% of calls batched. It prices every call at Sonnet 5.5, so it shows about $324 a month against $292 in the table above. The Opus contract interpreter is the largest line; [priced on its own at Opus 5.5](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-opus-5-5&requests=3000&input=14000&output=3200&cached=57&batch=100&writes=150) (3,000 calls, 14,000 input and 3,200 output tokens each, 57% cached, all batched) it comes to about $138, the same as the table.
 
 To check whether your accuracy evidence is strong enough for a controller to sign off, use the [AI accuracy proof calculator](https://seyhunakyurek.com/tools/ai-accuracy-proof-calculator).
 

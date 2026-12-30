@@ -108,16 +108,18 @@ On certifications, the system is deliberately conservative. A SOC 2 report is an
 
 The unit is one questionnaire of 220 questions. Output figures include thinking tokens. The drafter and reviewer run through the Batch API at 50% off; the classifier and research agent run in real time.
 
-Caching assumptions: the classifier's 3,000-token taxonomy is written once per questionnaire and read by the next eight calls. The drafter's 8,000-token style guide and fact sheet assume one write per 20 calls across the nightly batch (an effective $0.22 per million), and the reviewer's 12,000-token positions document one write per four calls (an effective $1.40 per million). These are modelling assumptions: batch cache hits are best effort. In the research loop, each turn writes its new tokens to the cache and reads everything before them, so that row's input column is billed at the cache-write rate.
+Caching assumptions: the classifier's 3,000-token taxonomy is written once per questionnaire and read by the next eight calls. The drafter's 8,000-token style guide and fact sheet assume one write per 20 calls across the nightly batch (an effective $0.22 per million), and the reviewer's 12,000-token positions document one write per four calls (an effective $1.40 per million). These are modelling assumptions: batch cache hits are best effort. In the research loop, each turn writes its new tokens to the cache and reads everything before them, so that row's input is all cache writes.
 
 | agent | model | input tokens | cached input tokens | output tokens | cost per unit |
 |---|---|---|---|---|---|
 | Question classifier (9 calls, real time) | Haiku 5.5 | 18,000 | 27,000 | 13,500 | $0.009165 |
-| Research agent (22 questions × 5 turns, real time) | Sonnet 5.5 | 156,200 | 910,800 | 44,000 | $0.921580 |
+| Research agent (22 questions × 5 turns, real time) | Sonnet 5.5 | 0 + 156,200 write | 910,800 | 44,000 | $0.921580 |
 | Answer drafter (10 calls, batch) | Sonnet 5.5 | 140,000 | 80,000 | 30,000 | $0.298800 |
 | Consistency reviewer (1 call, batch) | Opus 5.5 | 40,000 | 12,000 | 4,000 | $0.128400 |
 | Retries and re-drafts (10% of drafter and research) | Sonnet 5.5 | | | | $0.122038 |
 | **Total per questionnaire** | | | | | **$1.479983** |
+
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
 
 The research row, worked through for one question. Over five turns it sends 48,500 input tokens. 7,100 of them are new and written to the cache at $2.50 per million: $0.01775. The other 41,400 are cache reads at $0.10 per million: $0.00414. The 2,000 output tokens at $10.00 per million are $0.020. That is $0.04189 a question, and $0.92158 for 22 questions. Without caching the same loop costs $0.117 a question, nearly three times as much, because a tool loop resends its whole history every turn.
 
@@ -179,7 +181,7 @@ Owner edits feed the golden set monthly, and the edit rate per domain shows whic
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=10400&input=10646&output=704&cached=74&batch=8) is pre-filled with this workload averaged across agents: 10,400 calls a month, 10,646 input and 704 output tokens per call, 74% of input cached, 8% of calls batched. It prices every call at Sonnet 5.5, so it reads differently from the mixed-model table above.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=10400&input=10646&output=704&cached=74&batch=8) is pre-filled with this workload averaged across agents: 10,400 calls a month, 10,646 input and 704 output tokens per call, 74% of input cached, 8% of calls batched. It prices every call at Sonnet 5.5, so it shows about $139 a month against $118 in the table above.
 
 The research agent is a tool-calling loop whose context grows every turn, and it is most of the bill. The [agent loop cost calculator](https://seyhunakyurek.com/tools/agent-loop-cost-calculator) shows what more turns, larger tool results or no caching do to that cost. To size the golden set you need before trusting the 95% answer-accuracy bar, use the [AI accuracy proof calculator](https://seyhunakyurek.com/tools/ai-accuracy-proof-calculator).
 

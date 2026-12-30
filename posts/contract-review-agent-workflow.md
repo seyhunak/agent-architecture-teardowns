@@ -19,7 +19,7 @@ The team here is a composite: the volumes are typical for the segment, and every
 
 ## the process today
 
-![Contract review before and after: eight manual steps by a contract manager, commercial lawyers and senior counsel on the left; nine steps of deterministic code, four Claude agents and a lawyer's sign-off on the right](../diagrams/contract-review-agent-workflow.svg)
+![Contract review before and after: eight manual steps by a contract manager, commercial lawyers and senior counsel on the left; nine steps of deterministic code, four Claude agents (the redline drafter on two model tiers) and a lawyer's sign-off on the right](../diagrams/contract-review-agent-workflow.svg)
 
 | step | who | minutes |
 |---|---|---|
@@ -123,6 +123,8 @@ Token counts are per call. Cost per unit is the average cost per call times the 
 | Risk summariser (1 call, 30% batch) | Sonnet 5.5 | 5,000 | 3,000 | 900 | $0.018979 |
 | **Total per contract** | | | | | **$0.132765** |
 
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
+
 The Opus drafter row, worked through. A batched call: 9,000 uncached input tokens at $4.00 per million is $0.036. The 10,000 cached tokens bill at 95% cache reads ($0.20) and 5% writes ($5.00), an effective $0.44 per million, so $0.0044. The 3,500 output tokens at $20.00 per million are $0.070. That is $0.1104, halved by the Batch API to $0.0552. A real-time call has the same input and output but half its cache tokens are writes, an effective $2.60 per million, so it costs $0.132. With 95% of calls batched the average call is $0.058986. At 0.781 calls per contract (0.71 non-standard deviations per contract on average, plus 10% retries) that is $0.046068 per contract, or $18.43 a month.
 
 At 400 contracts the API bill is **$53.11 a month**, about 13 cents a contract: the Opus drafter about $18.43, the comparison agent $17.47, the standard drafter $9.13, the summariser $7.59 and the classifier $0.49. Without caching or batching the same workload would cost about $108.
@@ -186,7 +188,7 @@ After go-live, every lawyer edit feeds the golden set, and it is re-run after an
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=2655&input=12275&output=1417&cached=60&batch=61) is pre-filled with this workload averaged across agents: 2,655 calls a month, 12,275 input and 1,417 output tokens per call, 60% of input cached, 61% of calls batched. It prices every call at Sonnet 5.5, so it reads differently from the mixed-model table above.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=2655&input=12275&output=1417&cached=60&batch=61) is pre-filled with this workload averaged across agents: 2,655 calls a month, 12,275 input and 1,417 output tokens per call, 60% of input cached, 61% of calls batched. It prices every call at Sonnet 5.5, so it shows about $49 a month against $53 in the table above. The Opus redline drafter is the largest line; [priced on its own at Opus 5.5](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-opus-5-5&requests=312&input=19000&output=3500&cached=53&batch=95&writes=23) (312 calls, 19,000 input and 3,500 output tokens each, 53% cached, 95% batched) it comes to about $18, the same as the table.
 
 This is a six-stage pipeline where a miss at any stage can reach the lawyer looking clean. The [agent reliability calculator](https://seyhunakyurek.com/tools/agent-reliability-calculator) takes each step's accuracy, how often the code checks catch its errors and how many retries it gets, and shows how many contracts go straight through, how many escalate and how many carry a silent error.
 

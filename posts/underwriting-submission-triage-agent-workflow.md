@@ -1,9 +1,9 @@
 ---
 title: "I re-engineered underwriting submission triage using an autonomous agent workflow. Here is the exact architecture and the API costs."
 date: 2026-11-27
-summary: Triaging 1,200 commercial property submissions a month for a London MGA with four Claude agents costs about $383 a month in API fees, modelled to save around 1,500 hours.
+summary: Triaging 1,200 commercial property submissions a month for a London MGA with five Claude agents costs about $383 a month in API fees, modelled to save around 1,500 hours.
 short_title: "Submission triage: agent architecture and API costs"
-description: "1,200 property submissions a month triaged by four Claude agents: about $383 a month in API fees, ~1,500 hours saved."
+description: "1,200 property submissions a month triaged by five Claude agents: about $383 a month in API fees, ~1,500 hours saved."
 tags: [agent-architecture, insurance, underwriting, api-costs]
 ---
 
@@ -19,7 +19,7 @@ The MGA here is a composite: the volumes are typical for a mid-sized London prop
 
 ## the process today
 
-![Underwriting submission triage before and after: seven manual steps by underwriting assistants, an exposure analyst and underwriters on the left; on the right, intake, clearance and exposure in code, five Claude agent steps, and the underwriter's decision](../diagrams/underwriting-submission-triage-agent-workflow.svg)
+![Underwriting submission triage before and after: seven manual steps by underwriting assistants, an exposure analyst and underwriters on the left; on the right, intake, clearance and exposure in code, five Claude agents, and the underwriter's decision](../diagrams/underwriting-submission-triage-agent-workflow.svg)
 
 | step | who | minutes |
 |---|---|---|
@@ -131,6 +131,8 @@ Token counts are per call. Output includes thinking: 100 tokens for the classifi
 | Response drafter (all, real time, 1 call) | Sonnet 5.5 | 3,000 | 2,000 | 600 | $0.012376 |
 | **Total per submission** | | | | | **$0.318988** |
 
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
+
 The SOV extractor row, worked through: 12,000 uncached input tokens at $2.00 per million is $0.024. The 3,000 cached tokens are read 99.2% of the time at $0.10 per million and written 0.8% of the time at the 1-hour rate of $4.00, an effective $0.13 per million, so $0.00039. The 4,000 output tokens at $10.00 per million are $0.04. That is $0.0644 per call. Three calls on 80% of submissions add $0.1545 per submission, or $185.44 a month.
 
 At 1,200 submissions the API bill is **about $383 a month**: SOV extractor $185.44, triage agent $93.63, document reader $88.26, response drafter $14.85, classifier $0.61. On the 5-minute cache the same workload costs $405.54; with no caching or batching, about $556. The 1-hour TTL saves only $23 a month here, because the cached prefixes are small next to each call's own input. It matters most on the triage agent, whose 20,000-token guidelines are read at about 1.3 urgent calls an hour.
@@ -190,7 +192,7 @@ After go-live, the underwriters' decisions and the assistants' corrections feed 
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=8160&input=17529&output=2368&cached=27&batch=25) is pre-filled with this workload averaged across agents: 8,160 calls a month, 17,529 input and 2,368 output tokens per call, 27% of input cached, 25% of calls batched. It prices every call at Sonnet 5.5, so it reads differently from the mixed-model table above.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=8160&input=17529&output=2368&cached=27&batch=25) is pre-filled with this workload averaged across agents: 8,160 calls a month, 17,529 input and 2,368 output tokens per call, 27% of input cached, 25% of calls batched. It prices every call at Sonnet 5.5, so it shows about $358 a month against $383 in the table above.
 
 To see whether your own call rates keep a 5-minute cache warm, or need the 1-hour one, use the [prompt cache TTL calculator](https://seyhunakyurek.com/tools/prompt-cache-ttl-calculator). To check whether 90% agreement on your golden set is strong enough evidence for your head of underwriting, use the [AI accuracy proof calculator](https://seyhunakyurek.com/tools/ai-accuracy-proof-calculator).
 

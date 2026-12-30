@@ -68,7 +68,7 @@ The matcher replaces the ERP's auto-match with rules the finance team can read: 
 ### match investigator agent
 
 - **Job:** propose a match for the receipts rules could not take: partial payments, several invoices in one transfer, a credit note netted off, a bank charge deducted, an invoice paid by a related company.
-- **Model:** Sonnet 5.5, in a short tool loop of about five calls. It needs to search, compare and try combinations, and Sonnet handles that well at a third of the Opus price.
+- **Model:** Sonnet 5.5, in a short tool loop of about five calls. It needs to search, compare and try combinations, and Sonnet handles that well at half the Opus price.
 - **Tools:** read-only queries on open AR items by customer, amount range and date; read-only customer master lookup; the remittance reader's output. It cannot post anything.
 - **Outputs:** a proposed allocation (invoices and amounts), the difference and its likely reason, a confidence score, and the evidence it used.
 - **Guardrails:** code re-checks the allocation sums to the receipt within tolerance. Proposals at 0.9 confidence or more and under AED 50,000 are queued for one-click approval. The rest go to the AR accountant with the evidence.
@@ -122,6 +122,8 @@ Token counts are per call, and for the investigator per receipt across its five-
 | Exception reviewer (3%, batch) | Opus 5.5 | 10,000 | 6,000 | 2,500 | $0.0013896 |
 | Reconciliation memo (40 a month, batch) | Sonnet 5.5 | 20,000 | 3,000 | 1,500 | $0.0000247 |
 | **Total per statement line** | | | | | **$0.0080153** |
+
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
 
 The match investigator row, worked through: 18,000 uncached input tokens at $2.00 per million is $0.036. The 30,000 cached tokens bill at 95% cache reads ($0.10 per million) and 5% writes ($2.50), an effective $0.22 per million, so $0.0066. The 2,500 output tokens at $10.00 per million are $0.025. That is $0.0676 per receipt, with no batch discount. On 9% of lines it adds $0.006084 per line, or $273.78 a month.
 
@@ -182,7 +184,7 @@ After go-live, the accountants' approvals and corrections feed the golden set mo
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=16240&input=16533&output=1028&cached=60&batch=75) is pre-filled with this workload averaged across agents: 16,240 calls a month, 16,533 input and 1,028 output tokens per call, 60% of input cached, 75% of calls batched. It prices every call at Sonnet 5.5, so it reads higher than the mixed-model table above.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=16240&input=16533&output=1028&cached=60&batch=75) is pre-filled with this workload averaged across agents: 16,240 calls a month, 16,533 input and 1,028 output tokens per call, 60% of input cached, 75% of calls batched. It prices every call at Sonnet 5.5 on one blended call shape, so it shows about $253 a month against $361 in the table above: averaging flattens the real-time investigator loop, which is most of the bill.
 
 To check whether the proposal precision on your golden set is strong enough for your controller to sign off, use the [AI accuracy proof calculator](https://seyhunakyurek.com/tools/ai-accuracy-proof-calculator). And because the backlog lands at month end, the [LLM rate limit planner](https://seyhunakyurek.com/tools/llm-rate-limit-planner) shows whether your API limits clear it in a morning or in two days.
 

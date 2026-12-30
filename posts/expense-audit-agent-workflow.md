@@ -62,7 +62,7 @@ A failed hard rule doesn't reject anything. It flags the line, with the rule and
 ### policy reviewer agent
 
 - **Job:** judge the parts of the policy that code can't: whether the business purpose is plausible for the spend, whether a client dinner lists its attendees and the per-head cost is within the limit, whether a hotel above the cap has an approved exception, whether one bill was split across two lines to stay under a limit.
-- **Model:** Sonnet 5.5, one call per report. This is reading and judgement over a short document set, and it runs on every report, so Opus would cost five times as much for little gain.
+- **Model:** Sonnet 5.5, one call per report. This is reading and judgement over a short document set, and it runs on every report, so Opus would cost twice as much for little gain.
 - **Inputs:** the report, the receipt records, the rules results, the employee's grade and the travel approval if there is one, and a cached copy of the travel and expense policy with its approvals matrix.
 - **Outputs:** a verdict per line (clean, query or flag), the policy clause it relied on, and what to ask the employee.
 - **Guardrails:** the reviewer can't clear a line that failed a hard rule. A report is auto-approved only when every line is clean, every receipt was read with high confidence, there are no duplicates and the total is under €500.
@@ -124,6 +124,8 @@ Token counts are per call. Output includes thinking: 100 tokens for the receipt 
 | Query drafter (25% of reports) | Sonnet 5.5 | 2,500 | 1,500 | 500 | $0.001291 |
 | **Total per report** | | | | | **$0.029838** |
 
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
+
 The policy reviewer row, worked through: 6,000 uncached input tokens at the batch rate of $1.00 per million is $0.006. The 12,000 cached tokens are read on 19 calls in 20 at $0.10 per million and written on one at $2.50, an effective $0.22 per million, halved by the Batch API to $0.11, so $0.00132. The 1,500 output tokens at the batch rate of $5.00 per million are $0.0075. That is $0.01482 per report, or $44.46 a month.
 
 At 3,000 reports the API bill is **about $90 a month**: policy reviewer $44.46, anomaly investigator $25.83, receipt re-reads $11.99, query drafter $3.87, receipt reader $3.35. Without the Batch API or caching the same workload costs about $271; with batching alone, about $136. Note where the money goes: the first read of 15,000 receipts costs less than the re-read of the hardest 2,250. Routing the easy majority to Haiku and escalating only on low confidence is most of the saving.
@@ -184,7 +186,7 @@ After go-live, the auditors' corrections and the 5% sample feed the golden set m
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=21360&input=7178&output=623&cached=60&batch=100) is pre-filled with this workload averaged across agents: 21,360 calls a month, 7,178 input and 623 output tokens per call, 60% of input cached, every call batched. It prices every call at Sonnet 5.5, so it reads higher than the mixed-model table above, which is the point: most of these calls are Haiku.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=21360&input=7178&output=623&cached=60&batch=100) is pre-filled with this workload averaged across agents: 21,360 calls a month, 7,178 input and 623 output tokens per call, 60% of input cached, every call batched. It prices every call at Sonnet 5.5, so it shows about $134 a month against $90 in the table above, which is the point: most of these calls are Haiku.
 
 To pick the confidence threshold for the re-read and the amount for auto-approval, use the [escalation threshold calculator](https://seyhunakyurek.com/tools/escalation-threshold-calculator). To check whether zero missed rejections in 800 reports is strong enough evidence for your finance director, use the [AI accuracy proof calculator](https://seyhunakyurek.com/tools/ai-accuracy-proof-calculator).
 

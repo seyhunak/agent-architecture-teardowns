@@ -115,11 +115,13 @@ Cost per unit is the per-call cost times the share of disputes reaching that age
 
 | agent | model | input tokens | cached input tokens | output tokens | cost per unit |
 |---|---|---|---|---|---|
-| Triage (100%, real time) | Haiku 5.5 | 2,500 | 1,500 | 200 | $0.000224 |
-| Evidence summariser (70%, batch) | Sonnet 5.5 | 12,000 | 3,000 | 1,500 | $0.011781 |
-| Decision agent (60%, batch) | Opus 5.5 | 10,000 | 5,000 | 2,500 | $0.021660 |
-| Response drafter (55%, batch) | Sonnet 5.5 | 14,000 | 6,000 | 2,000 | $0.010263 |
+| Triage (100%, real time) | Haiku 5.5 | 1,000 | 1,500 | 200 | $0.000224 |
+| Evidence summariser (70%, batch) | Sonnet 5.5 | 9,000 | 3,000 | 1,500 | $0.011781 |
+| Decision agent (60%, batch) | Opus 5.5 | 5,000 | 5,000 | 2,500 | $0.021660 |
+| Response drafter (55%, batch) | Sonnet 5.5 | 8,000 | 6,000 | 2,000 | $0.010263 |
 | **Total per dispute** | | | | | **$0.043928** |
+
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
 
 The decision agent row, worked through: 5,000 uncached input tokens at $4.00 per million is $0.020. The 5,000 cached tokens bill at 95% cache reads ($0.20) and 5% writes ($5.00), an effective $0.44 per million, so $0.0022. The 2,500 output tokens at $20.00 per million are $0.050. That is $0.0722 per call, halved by batching to $0.0361. On 60% of disputes it adds $0.02166 per dispute, or $86.64 a month.
 
@@ -181,7 +183,7 @@ Analyst overrides feed the golden set monthly. Win rate lags by weeks, so it is 
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=11400&input=8632&output=1351&cached=40&batch=65) is pre-filled with this workload averaged across agents: 11,400 calls a month, 8,632 input and 1,351 output tokens per call, 40% of input cached, 65% of calls batched. It prices every call at Sonnet 5.5, so it reads differently from the mixed-model table above.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=11400&input=8632&output=1351&cached=40&batch=65) is pre-filled with this workload averaged across agents: 11,400 calls a month, 8,632 input and 1,351 output tokens per call, 40% of input cached, 65% of calls batched. It prices every call at Sonnet 5.5, so it shows about $188 a month against $176 in the table above. The Opus decision agent is the largest line; [priced on its own at Opus 5.5](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-opus-5-5&requests=2400&input=10000&output=2500&cached=50&batch=100&writes=120) (2,400 calls, 10,000 input and 2,500 output tokens each, half of it cached, all batched) it comes to about $87, the same as the table.
 
 To see what changes if more of the simple accept and refund cases go to Haiku 5.5, use the [AI model routing calculator](https://seyhunakyurek.com/tools/ai-model-routing-calculator). To size the analyst queue for fights above the $250 limit, use the [human review staffing calculator](https://seyhunakyurek.com/tools/human-review-staffing-calculator).
 

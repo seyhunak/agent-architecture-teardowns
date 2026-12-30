@@ -25,9 +25,9 @@
       { "agent": "Evidence gatherer", "model": "Sonnet 5.5", "kind": "agent", "task": "Query core banking, cards and CRM read-only; build a cited evidence pack. Simple lane: recommend" },
       { "agent": "Outcome recommender", "model": "Opus 5.5", "kind": "agent", "task": "Standard and complex lanes: weigh evidence against terms and policy; recommend uphold or not" },
       { "agent": "Case handler", "kind": "human", "task": "Confirm or change every outcome; code computes the redress from the fee schedule" },
-      { "agent": "Letter drafter", "model": "Sonnet 5.5", "kind": "agent", "task": "Draft the final response letter in the customer's language; a Haiku verifier checks every figure" },
+      { "agent": "Letter drafter and verifier", "model": "Sonnet + Haiku 5.5", "kind": "agent", "task": "Draft the final response letter in the customer's language; the verifier checks every figure" },
       { "agent": "Team leader", "kind": "human", "task": "Sign off every letter; nothing reaches the customer before this" },
-      { "agent": "Root-cause tagger", "model": "Haiku 5.5", "kind": "agent", "task": "Tag the root cause on closure; code builds the monthly regulatory return for sign-off" }
+      { "agent": "Root-cause tagger and monthly summary", "model": "Haiku + Opus 5.5", "kind": "agent", "task": "Tag the root cause on closure; a monthly call writes the trend summary; code builds the return" }
     ]
   }
 }

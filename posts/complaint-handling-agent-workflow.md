@@ -19,7 +19,7 @@ The bank here is a composite: the volumes and complaint mix are typical for a UA
 
 ## the process today
 
-![Before and after diagram: on the left, nine manual steps for retail bank complaint handling taking about 84 minutes of staff time per complaint on average; on the right, a nine-step agent workflow with two human checkpoints and about 26 minutes of human time per complaint](../diagrams/complaint-handling-agent-workflow.svg)
+![Before and after diagram: on the left, nine manual steps for retail bank complaint handling taking about 84 minutes of staff time per complaint on average; on the right, a nine-step workflow of code, seven Claude agents and two human checkpoints, with about 26 minutes of human time per complaint](../diagrams/complaint-handling-agent-workflow.svg)
 
 | step | who | minutes |
 |---|---|---|
@@ -32,7 +32,7 @@ The bank here is a composite: the volumes and complaint mix are typical for a UA
 | Review the outcome and letter; sign off and send | Team leader | 6 |
 | Tag the root cause; compile the monthly regulatory return | Complaints MI analyst | 3 |
 | Handle the 5% escalated or referred to Sanadak (60 min each) | Senior handler | 3 |
-| **total** | | **84** |
+| **Total** | | **84** |
 
 These are blended averages. A reversed ATM fee takes ten minutes; a disputed loan settlement takes most of a day.
 
@@ -112,7 +112,7 @@ The team leader signs every letter, about 4 minutes. Complaints near their deadl
 
 ## the api costs
 
-Tokens are per call. Cost is per complaint, weighted by how many complaints reach that agent. "Input" is uncached input plus cache writes; "cached" is cache reads.
+Tokens are per call. Cost is per complaint, weighted by how many complaints reach that agent.
 
 | agent | model | input tokens | cached input tokens | output tokens | cost per unit |
 |---|---|---|---|---|---|
@@ -124,7 +124,9 @@ Tokens are per call. Cost is per complaint, weighted by how many complaints reac
 | Root-cause tagger (1 call, batch) | Haiku 5.5 | 4,000 + 4,000 write | 0 | 300 | $0.000525 |
 | Monthly trend summary (1 call a month, batch) | Opus 5.5 | 60,000 | 0 | 5,000 | $0.000043 |
 | Retries (10% of gatherer and drafter) | Sonnet 5.5 | | | | $0.010794 |
-| **total per complaint** | | | | | **$0.157851** |
+| **Total per complaint** | | | | | **$0.157851** |
+
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
 
 At 4,000 complaints a month, that is **$631.40 a month** in API cost, across about 40,500 calls.
 
@@ -137,16 +139,16 @@ Assumptions:
 - **Thinking.** Output includes about 2,000 thinking tokens for the recommender, 1,000 across the gatherer's turns and 600 for the drafter. Arabic letters use more tokens than English ones; the drafter's 1,800 output tokens allow for that.
 - **Without caching or batch,** the workload costs about $0.32 per complaint, or $1,272.42 a month.
 
-| line | monthly |
+| item | monthly |
 |---|---|
-| API cost (above) | $631.40 |
-| Hosting and queue workers, est. | $500 |
-| Evidence pack, letter and log storage, est. | $150 |
-| Observability and LLM tracing, est. | $400 |
-| Arabic and English OCR for branch forms, est. | $100 |
-| **total running cost** | **$1,781.40** |
-| Modelled staff time saved: (84 − 25.8) min × 4,000 complaints | 3,880 hours |
-| Labour value at a blended fully loaded UAE rate of $30 per hour | $116,400 |
+| Claude API (all agents) | $631.40 |
+| Hosting and queue workers (estimate) | $500 |
+| Evidence pack, letter and log storage (estimate) | $150 |
+| Observability and LLM tracing (estimate) | $400 |
+| Arabic and English OCR for branch forms (estimate) | $100 |
+| **Total running cost** | **$1,781.40** |
+| **Modelled hours saved**: (84 − 25.8) min × 4,000 complaints | **3,880 hours** |
+| Labour value at $30/hour (blended, fully loaded, UAE) | $116,400 |
 
 That is about 45 cents of running cost per complaint. The $30 (about AED 110) per hour is my UAE assumption for complaints officers, case handlers and team leaders, including housing, visa and end-of-service costs. The 25.8 minutes is 60% × 8 + 30% × 25 + 10% × 60 for case handlers, 4 for the team leader, 0.5 for intake exceptions (10% × 5), 1 for MI review and 2 for escalations (5% × 40). The hours are capacity, not a headcount plan.
 
@@ -189,7 +191,7 @@ Governance is the other gate. The bank stays responsible for every outcome under
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=40521&input=13498&output=772&cached=60&batch=14) is pre-filled with this workload: about 40,500 calls a month, 13,498 average input and 772 output tokens per call, 60% of input cached and 14% of calls batched. It prices everything at one model, so it approximates the mixed table.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=40521&input=13498&output=772&cached=60&batch=14) is pre-filled with this workload: about 40,500 calls a month, 13,498 average input and 772 output tokens per call, 60% of input cached and 14% of calls batched. It prices every call at Sonnet 5.5, so it shows about $734 a month against $631 in the table above.
 
 To size the team of case handlers and team leaders the recommendations land on, use the [human review staffing calculator](https://seyhunakyurek.com/tools/human-review-staffing-calculator). The evidence gatherer is a tool loop and most of the bill; the [agent loop cost calculator](https://seyhunakyurek.com/tools/agent-loop-cost-calculator) shows what more turns or larger tool results do to it. To decide which confidence bands the recommender may settle without a second look, try the [escalation threshold calculator](https://seyhunakyurek.com/tools/escalation-threshold-calculator).
 

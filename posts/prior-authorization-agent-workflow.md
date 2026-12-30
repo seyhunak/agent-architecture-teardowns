@@ -1,9 +1,9 @@
 ---
 title: "I re-engineered prior authorization using an autonomous agent workflow. Here is the exact architecture and the API costs."
 date: 2026-11-10
-summary: A multi-agent prior-authorization workflow for a specialty practice doing 3,000 requests a month. About $330 a month in API costs and a modelled 1,900 staff hours saved.
+summary: Preparing 3,000 prior-authorization requests a month for a specialty practice with five Claude agents costs about $330 a month in API fees, modelled to save around 1,900 staff hours.
 short_title: "Prior authorization: agent architecture and API costs"
-description: "A prior-auth agent workflow for 3,000 requests a month: about $330 in API costs and a modelled 1,900 hours saved."
+description: "3,000 prior-auth requests a month prepared by five Claude agents: about $330 a month in API fees, ~1,900 hours saved."
 tags: [agent-architecture, healthcare, prior-authorization, api-costs]
 ---
 
@@ -31,7 +31,7 @@ The practice here is a composite: the volumes are typical for a multi-site US sp
 | Answer requests for more information, set up peer-to-peers | PA coordinator | 3 |
 | Draft and send appeals on denials (averaged over all requests) | Coordinator and clinician | 3 |
 | Record the auth number in the EHR and release the scheduling hold | PA coordinator | 2 |
-| **total** | | **47** |
+| **Total** | | **47** |
 
 At 3,000 requests a month, 47 minutes each is 2,350 staff hours a month, roughly 14 full-time coordinators. The minutes are my assumption for a practice of this shape, averaged across simple imaging requests and long surgical ones.
 
@@ -122,7 +122,9 @@ Per request, with the assumptions above. Cached input is the stable prefix: inst
 | Packet builder | Sonnet 5.5 | 6,000 | 5,000 | 1,500 | $0.02990 |
 | Status reader (2 documents, batch) | Haiku 5.5 | 5,000 | 6,000 | 400 | $0.00045 |
 | Appeal drafter (12% of requests, batch) | Opus 5.5 | 3,000 | 960 | 480 | $0.01136 |
-| **total per request** | | | | | **$0.1102** |
+| **Total per request** | | | | | **$0.1102** |
+
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
 
 The appeal drafter row is averaged over all requests: one appeal is 25,000 input, 8,000 cached and 4,000 output tokens, about $0.095 on the Batch API, and it runs on 12% of requests.
 
@@ -132,11 +134,11 @@ At 3,000 requests a month, that is $330.49 a month in API costs, about $330. Wit
 
 | item | monthly |
 |---|---|
-| Claude API | $330 |
+| Claude API (all agents) | $330 |
 | Other running costs (estimates): HIPAA-eligible cloud hosting $600, fax service $250, portal automation workers $400, observability and audit logs $200, storage $50 | $1,500 |
-| **total running cost** | **$1,830** |
-| Modelled staff hours saved (3,000 × 38 min) | 1,900 hours |
-| Labour value at $32 an hour (loaded US prior-auth coordinator rate, my assumption) | $60,800 |
+| **Total running cost** | **$1,830** |
+| **Modelled hours saved**: 3,000 × 38 min | **1,900 hours** |
+| Labour value at $32/hour (loaded US prior-auth coordinator rate, my assumption) | $60,800 |
 
 The 38 minutes saved per request is 47 manual minutes minus about 9 minutes of human review (five for the coordinator, three for the clinician, and about one averaged for appeals). That is an expected figure on a composite workload, not a measured result. It also leaves out effects I would not promise, such as fewer pends or faster approvals. The model API is not the cost that matters; the build and the review time are.
 
@@ -177,7 +179,7 @@ Then four weeks of shadow mode on live orders, where the agents build packets an
 
 ## run your own numbers
 
-- Plug this workload into the [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=15360&input=12395&output=1012&cached=47&batch=41). It is pre-filled with 15,360 calls a month (5.12 calls per request), about 12,400 input and 1,000 output tokens per call, 47% of input cached and 41% of calls batched. The estimator prices everything on one model, so it lands a little under the mixed-model $330 above.
+- Plug this workload into the [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=15360&input=12395&output=1012&cached=47&batch=41). It is pre-filled with 15,360 calls a month (5.12 calls per request), about 12,400 input and 1,000 output tokens per call, 47% of input cached and 41% of calls batched. It prices every call at Sonnet 5.5, so it shows about $295 a month against $330 in the table above.
 - Use the [agent workflow fit scorer](https://seyhunakyurek.com/tools/agent-workflow-fit-scorer) to check whether your own authorization queue is a good fit before you build anything.
 
 If you run a prior-auth team and want these numbers for your payers and volumes, [get in touch](https://seyhunakyurek.com/contact).

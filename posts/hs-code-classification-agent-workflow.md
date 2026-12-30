@@ -134,6 +134,8 @@ Token counts are per call. Cost per unit is the per-call cost times the calls pe
 | Rulings checker (0.6 calls, 85% batch) | Sonnet 5.5 | 10,000 | 2,000 | 800 | $0.009812 |
 | **Total per product line** | | | | | **$0.085178** |
 
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
+
 The classifier row, worked through: 18,000 uncached input tokens at $4.00 per million is $0.072. The 6,000 cached tokens bill at 95% cache reads ($0.20) and 5% writes ($5.00), an effective $0.44 per million, so $0.00264. The 4,000 output tokens at $20.00 per million are $0.080. That is $0.15464 per call. With 85% of calls batched at half price, the average call costs $0.15464 × 0.575 = $0.088918. At 0.66 calls per line (60% of lines, plus 10% retries) that is $0.058686 per line, or $176.06 a month.
 
 At 3,000 lines the API bill is **$255.53 a month**, about 8.5 cents a line: classifier about $176, extractor about $49, rulings checker about $29, variant matcher about $1. Without caching or batching the same workload would cost about $511.
@@ -196,7 +198,7 @@ After go-live, every specialist edit feeds the golden set, and it is re-run afte
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=10230&input=10965&output=1378&cached=27&batch=60) is pre-filled with this workload averaged across agents: 10,230 calls a month, 10,965 input and 1,378 output tokens per call, 27% of input cached, 60% of calls batched. It prices every call at Sonnet 5.5, so it reads lower than the mixed-model table above, where the Opus classifier dominates.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=10230&input=10965&output=1378&cached=27&batch=60) is pre-filled with this workload averaged across agents: 10,230 calls a month, 10,965 input and 1,378 output tokens per call, 27% of input cached, 60% of calls batched. It prices every call at Sonnet 5.5, so it shows about $217 a month against $256 in the table above, where the Opus classifier dominates. [Priced on its own at Opus 5.5](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-opus-5-5&requests=1980&input=24000&output=4000&cached=25&batch=85&writes=99) (1,980 calls, 24,000 input and 4,000 output tokens each, 25% cached, 85% batched), the classifier comes to about $176, the same as the table.
 
 A tariff is a classic long reference document. The [RAG vs long-context calculator](https://seyhunakyurek.com/tools/rag-vs-long-context-calculator) shows when retrieving headings per line beats caching a whole chapter, which usually comes down to how many lines from the same chapter arrive together.
 

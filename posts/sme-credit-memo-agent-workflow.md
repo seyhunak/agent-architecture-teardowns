@@ -31,7 +31,7 @@ The bank here is a composite: the volumes are typical for a US commercial bank o
 | Run KYC, sanctions screening, business and personal bureau pulls | Credit administration | 30 |
 | Write the credit memo for committee | Credit analyst | 300 |
 | Review the memo, send back edits, sign off | Credit manager | 60 |
-| **total** | | **810** |
+| **Total** | | **810** |
 
 Most of the time goes into two places: spreading and writing. Spreading is slow because SME financials are inconsistent. One borrower sends CPA-reviewed statements, the next sends an accounting-software export, a third sends only tax returns, and the analyst maps each line into the bank's chart of accounts by hand. The errors start there too. A transposed figure or a missed add-back for owner compensation flows straight into the debt service coverage ratio, and nobody re-checks it once the memo is written. The memo itself is mostly restating numbers that already exist, which is exactly why analysts find it tedious and why copy-paste errors between the spread and the memo are common.
 
@@ -118,7 +118,7 @@ Files escalate past the normal path when any of these hold:
 
 ## the api costs
 
-Per application, at list prices. "Input" is uncached input plus cache writes; "cached" is cache reads.
+Per application, at list prices.
 
 | agent | model | input tokens | cached input tokens | output tokens | cost per unit |
 |---|---|---|---|---|---|
@@ -129,7 +129,9 @@ Per application, at list prices. "Input" is uncached input plus cache writes; "c
 | Memo drafter (8 calls) | Sonnet 5.5 | 16,000 + 45,000 write | 315,000 | 20,000 | $0.37600 |
 | Verifier (1 call) | Haiku 5.5 | 35,000 + 2,000 write | 0 | 3,000 | $0.00525 |
 | Rework (40% of files, 2 redrafts) | Sonnet 5.5 | 2,400 + 18,000 write | 18,000 | 2,000 | $0.07160 |
-| **total per application** | | | | | **$1.20383** |
+| **Total per application** | | | | | **$1.20383** |
+
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
 
 At 400 applications a month, that is **$481.53 a month** in API cost.
 
@@ -142,18 +144,18 @@ Some notes on the assumptions:
 - **Thinking.** Output columns include thinking tokens: about 8,000 for the risk analyst, about 1,000 per call for the spreading extractor and memo drafter.
 - **Without caching or batch,** the same workload would cost $2.13 per application, or $852.32 a month.
 
-| line | monthly |
+| item | monthly |
 |---|---|
-| API cost (above) | $481.53 |
-| OCR, est. 280 pages per application at $0.015 per page | $1,680 |
-| Hosting and queue workers, est. | $600 |
-| Document storage, est. | $150 |
-| Observability and LLM tracing, est. | $400 |
-| **total running cost** | **$3,311.53** |
-| Modelled staff time saved: (810 − 150) min × 400 applications | 4,400 hours |
-| Labour value at a fully loaded US rate of $70 per hour | $308,000 |
+| Claude API (all agents) | $481.53 |
+| OCR, 280 pages per application at $1.50 per 1,000 (estimate) | $168 |
+| Hosting and queue workers (estimate) | $600 |
+| Document storage (estimate) | $150 |
+| Observability and LLM tracing (estimate) | $400 |
+| **Total running cost** | **$1,799.53** |
+| **Modelled hours saved**: (810 − 150) min × 400 applications | **4,400 hours** |
+| Labour value at $70/hour (fully loaded, US) | $308,000 |
 
-That is about $8.28 of running cost per application. OCR costs more than every agent combined. The labour figure is capacity, not a headcount plan. In practice banks use it to cut time to decision and to let analysts spend their hours on the files that need judgement.
+That is about $4.50 of running cost per application. Hosting is the largest line; the API is about a quarter of the total, and OCR about a tenth. The labour figure is capacity, not a headcount plan. In practice banks use it to cut time to decision and to let analysts spend their hours on the files that need judgement.
 
 ## what it will get wrong
 
@@ -194,7 +196,7 @@ Model risk management is the other gate. In the US, many banks treat a workflow 
 
 ## run your own numbers
 
-The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=27920&input=12355&output=1040&cached=58&batch=26) is pre-filled with this workload: about 27,920 API calls a month, 12,355 average input tokens and 1,040 output tokens per call, 58% of input cached and 26% of calls batched. It prices everything at one model, so treat it as a single-model approximation of the mixed table above.
+The [AI token cost estimator](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-sonnet-5-5&requests=27920&input=12355&output=1040&cached=58&batch=26) is pre-filled with this workload: about 27,920 API calls a month, 12,355 average input tokens and 1,040 output tokens per call, 58% of input cached and 26% of calls batched. It prices every call at Sonnet 5.5, so it shows about $527 a month against $482 in the table above. The Opus risk analyst is the largest line; [priced on its own at Opus 5.5](https://seyhunakyurek.com/tools/ai-token-cost-estimator?model=claude-opus-5-5&requests=800&input=51500&output=6000&cached=58&batch=0&writes=400) (800 calls, 51,500 input and 6,000 output tokens each, the 30,000-token policy cached and written once per application) it comes to about $230, against $227 in the table.
 
 To check whether your own credit workflow is a good fit before building anything, try the [agent workflow fit scorer](https://seyhunakyurek.com/tools/agent-workflow-fit-scorer).
 

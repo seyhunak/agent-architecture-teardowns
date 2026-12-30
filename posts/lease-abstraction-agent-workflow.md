@@ -19,7 +19,7 @@ The firm here is a composite: the volumes are typical for the segment, and every
 
 ## the process today
 
-![Lease abstraction before and after: eight manual steps taking about 3 hours 30 minutes per lease on the left, and an eight-step agent workflow with about 20 minutes of human review on the right](../diagrams/lease-abstraction-agent-workflow.svg)
+![Lease abstraction before and after: eight manual steps taking about 3 hours 30 minutes per lease on the left, and a nine-step agent workflow with about 20 minutes of human review on the right](../diagrams/lease-abstraction-agent-workflow.svg)
 
 The minutes below are blended averages across new leases and amendments. A 110-page anchor lease takes far longer than a two-page extension, but the mix evens out.
 
@@ -33,7 +33,7 @@ The minutes below are blended averages across new leases and amendments. A 110-p
 | Check every keyed field against the lease | Second administrator | 40 |
 | Fix discrepancies and set critical-date reminders | Lease administrator | 12 |
 | Set up recurring charges and check the first invoice | Property accountant | 15 |
-| **total** | | **210** |
+| **Total** | | **210** |
 
 The time goes into finding things, not typing them. Leases don't put terms where you expect. The rent table is in an exhibit, the escalation is a percentage in section 4, and a later rider changes the first year anyway. CAM language is the worst: the cap might be cumulative or non-cumulative, apply to controllable expenses only, and exclude a list of items that runs for two pages. Errors come from three places. A clause gets missed because it sits in an exhibit or a rider. An amendment changes a term but the old value stays in the system. Or the arithmetic is wrong when a percentage escalation is turned into a dollar schedule by hand. The second check catches many of these, but the checker reads the same way the first person did, so the misses tend to overlap.
 
@@ -120,13 +120,15 @@ Assumptions for one lease or amendment: about 75 pages on average including exhi
 | agent | model | input tokens | cached input tokens | output tokens | cost per unit |
 |---|---|---|---|---|---|
 | Classifier | Haiku 5.5 | 4,000 | 0 | 200 | $0.0005 |
-| Extractor (4 calls) | Sonnet 5.5 | 6,000 | 153,000 | 18,000 | $0.3348 |
+| Extractor (4 calls) | Sonnet 5.5 | 6,000 + 51,000 write | 153,000 | 18,000 | $0.3348 |
 | Reviewer | Opus 5.5 | 29,000 | 0 | 8,000 | $0.2760 |
 | Summary (Batch API) | Haiku 5.5 | 14,000 | 0 | 1,200 | $0.0010 |
 | Retries and re-asks (10% of extractor and reviewer) | Sonnet / Opus | | | | $0.0611 |
-| **total per lease** | | | | | **$0.6734** |
+| **Total per lease** | | | | | **$0.6734** |
 
-The extractor's cost includes one cache write per lease, which the input columns don't show. Here is that row worked through. The first call writes 51,000 tokens to the cache at $2.50 per million: $0.1275. The next three calls each read the same 51,000 tokens from cache, 153,000 in total at $0.10 per million: $0.0153. Each of the four calls also sends 1,500 tokens of group-specific instructions, 6,000 in total at $2 per million: $0.0120. The four calls produce 18,000 output tokens, including about 2,000 tokens of thinking each, at $10 per million: $0.1800. That adds up to $0.3348.
+Columns: *input tokens* is uncached input at the base rate, plus any cache writes shown as "+ N write" at the write rate; *cached input tokens* is the cached prefix at the cache-read rate, with any cache writes not shown in the input column amortised into it.
+
+The extractor's row includes one cache write per lease. Here is that row worked through. The first call writes 51,000 tokens to the cache at $2.50 per million: $0.1275. The next three calls each read the same 51,000 tokens from cache, 153,000 in total at $0.10 per million: $0.0153. Each of the four calls also sends 1,500 tokens of group-specific instructions, 6,000 in total at $2 per million: $0.0120. The four calls produce 18,000 output tokens, including about 2,000 tokens of thinking each, at $10 per million: $0.1800. That adds up to $0.3348.
 
 I don't cache the classifier or reviewer prompts. At about six leases a working day, the five-minute cache would expire between leases, so a write would cost more than it saves. Caching pays inside a lease, where the same document is read four times in a minute.
 
@@ -136,16 +138,16 @@ At 120 leases a month, the monthly API cost is $0.6734 × 120 = **$80.81**. By a
 
 | item | monthly |
 |---|---|
-| Claude API | $80.81 |
-| OCR, about 9,000 pages (estimate at $1.50 per 1,000 pages) | $13.50 |
+| Claude API (all agents) | $80.81 |
+| OCR, about 9,000 pages at $1.50 per 1,000 (estimate) | $13.50 |
 | Hosting for the pipeline and review screen (estimate) | $60.00 |
 | Document and audit-trail storage (estimate) | $10.00 |
 | Observability and LLM tracing (estimate) | $50.00 |
-| **total running cost** | **$214.31** |
-| Modelled staff time today (210 min × 120) | 420 hours |
-| Modelled staff time with the workflow (20 min × 120) | 40 hours |
-| **modelled hours saved** | **380 hours** |
-| Labour value at $45 an hour (US lease administrator, fully loaded) | $17,100 |
+| **Total running cost** | **$214.31** |
+| Staff time today (210 min × 120) | 420 hours |
+| Staff time after (20 min × 120) | 40 hours |
+| **Modelled hours saved** | **380 hours** |
+| Labour value at $45/hour (US lease administrator, fully loaded) | $17,100 |
 
 The labour rate is an assumption for a US lease administrator including benefits; use your own. The 20 minutes is 15 minutes of administrator review plus 5 of accountant confirmation. The hours saved are capacity, not headcount. The API is the smallest line here; the real costs are the build and the first two months of tuning.
 
