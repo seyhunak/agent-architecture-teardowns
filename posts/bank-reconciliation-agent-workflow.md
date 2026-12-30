@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered bank reconciliation using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design bank reconciliation as an agent workflow: the architecture and the API costs"
 date: 2026-11-23
 summary: Reconciling 45,000 bank statement lines a month for a UAE group with rules and four Claude agents costs about $361 a month in API fees, modelled to save around 680 hours.
 short_title: "Bank reconciliation: agent architecture and API costs"
@@ -15,7 +15,7 @@ The firm here is a UAE group with 14 legal entities and about 40 bank accounts a
 
 Most of the redesign is better rules and better data. The models only handle what rules cannot: read free-text narratives and remittance emails, reason about partial and bundled payments, and decide which exceptions a person must see.
 
-The group here is a composite: the volumes are typical for a mid-sized UAE trading or services group, and every cost below is computed from Claude API list prices on 10 November 2026.
+The group here is a composite: the volumes are typical for a mid-sized UAE trading or services group, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not accounting, tax or legal advice.
 
 ## the process today
 

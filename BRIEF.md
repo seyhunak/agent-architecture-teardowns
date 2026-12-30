@@ -1,6 +1,6 @@
 # Brief: agent-architecture teardown posts
 
-Shared brief for the "I re-engineered …" series in `content/blog/`. Each post takes one well-known industry bottleneck, diagrams the manual process beside a multi-agent workflow, and shows the exact architecture and API costs.
+Shared brief for the "How I would design …" series in `content/blog/`. Each post takes one well-known industry bottleneck, diagrams the manual process beside a multi-agent workflow, and shows the exact architecture and API costs.
 
 ## Files you write (and nothing else)
 
@@ -21,7 +21,7 @@ Don't touch any other file.
 
 ```yaml
 ---
-title: "I re-engineered <process> using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design <process> as an agent workflow: the architecture and the API costs"
 date: 2026-11-10
 summary: <one sentence, under 200 characters: "<Doing N things> a month with <n> Claude agents costs about $X a month in API fees, modelled to save around H hours.">
 short_title: "<Process>: agent architecture and API costs"   # 60 characters max: <title>, og:title, the social card
@@ -35,6 +35,10 @@ tags: [agent-architecture, <industry>, <process>, api-costs]
 These are reference architectures on a representative workload, not a named client's results.
 
 - Right under the intro, write one plain sentence saying so, for example: "The firm here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026."
+- End that paragraph with a disclaimer that fits the topic, for example: "This is general information, not legal or compliance advice."
+- Never write as if the design is running ("I track", "I rebuilt"), and never call it autonomous.
+- If a design tracks results per person, say that this is workplace monitoring and that privacy and employment rules apply.
+- If anything is paid or sent without a person's approval, say it is an exception and name the limits.
 - Never invent client names, quotes, or "we saved X" claims as fact. Use "modelled" and "expected".
 - Labour rates and volumes are stated assumptions, with the region named.
 

@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered lease abstraction using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design lease abstraction as an agent workflow: the architecture and the API costs"
 date: 2026-11-10
 summary: A four-agent lease abstraction workflow for 120 leases a month costs about $81 a month in API calls and is modelled to save 380 staff hours.
 short_title: "Lease abstraction: agent architecture and API costs"
@@ -15,7 +15,7 @@ This post looks at a mid-sized property manager with about 4,000 commercial unit
 
 I mapped the manual process, then designed the agent workflow I would build to replace the reading and typing while keeping a person on every number that matters.
 
-The firm here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026.
+The firm here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or accounting advice.
 
 ## the process today
 

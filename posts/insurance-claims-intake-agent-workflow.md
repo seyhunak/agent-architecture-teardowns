@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered motor and home claims intake (first notice of loss) using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design motor and home claims intake (first notice of loss) as an agent workflow: the architecture and the API costs"
 date: 2026-11-10
 summary: Taking first notice of loss on 9,000 motor and home claims a month with five Claude agents costs about $2,517 a month in API fees, modelled to save around 4,200 hours.
 short_title: "Claims intake (FNOL): agent architecture and API costs"
@@ -15,7 +15,7 @@ That someone is usually a claims assistant, and the queue never stops. When it b
 
 The workload I model here is a regional UK general insurer (motor and home) handling about 9,000 claims a month, arriving by email, web form and call-centre notes, with photos, police reports and repair estimates attached.
 
-The insurer here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026.
+The insurer here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or regulatory advice; check every requirement with your compliance team, DPO and counsel.
 
 ## the process today
 
@@ -80,7 +80,7 @@ An API call to the policy administration system (a commercial core insurance pla
 - **Model:** Sonnet 5.5, through the Batch API. The rules run instantly and are what triage uses; the narrative review can wait a few hours, because nothing is paid or refused at intake. Most batches return within an hour.
 - **Inputs:** the extracted record, rule hits, claim history, the insurer's fraud indicator guide (cached).
 - **Outputs:** a score band (low, medium, high) with each indicator and its evidence.
-- **Guardrails:** the output is a list of signals, never a conclusion. It does not touch the customer conversation, and the word "fraud" never appears in anything the customer sees. A high band places the file in the special investigations unit (SIU) queue for a person to decide. Because a score can affect how a customer is treated, no decision is made solely by automated means; that keeps the design on the right side of UK GDPR Article 22, though the insurer's DPO should confirm it for their own processing.
+- **Guardrails:** the output is a list of signals, never a conclusion. It does not touch the customer conversation, and the word "fraud" never appears in anything the customer sees. A high band places the file in the special investigations unit (SIU) queue for a person to decide. Because a score can affect how a customer is treated, a person who can overrule it makes every decision about the claim. UK GDPR Articles 22A to 22D, which replaced Article 22 in February 2026, set the rules for significant decisions made solely by automated means. Whether the human review here is meaningful enough to fall outside them is for the insurer's DPO to confirm. The privacy notice should still tell customers that claims are screened for fraud and that AI is used.
 
 ### triage agent
 
@@ -159,9 +159,10 @@ That labour value is capacity, not cash; some of it goes to faster contact on se
 
 - **Wrong loss date.** Customers write "last night" in an email sent after midnight, and the police report may differ by a day. The extractor returns both sources when they conflict, and code checks the loss date against the email timestamp and policy dates. A loss date within 3 days of inception or lapse always goes to a person.
 - **Matching the wrong policy.** Two policies at one address, or a named driver claiming on someone else's car. Lookup is deterministic and stops on any ambiguity; the model never chooses.
-- **Over-reading an exclusion.** The coverage agent may flag "unattended vehicle" on a theft from a locked car on a driveway. That is acceptable by design: a false "possible exclusion" costs a handler two minutes, while a missed one costs much more. I track the false-flag rate and tune the prompt when it rises.
+- **Over-reading an exclusion.** The coverage agent may flag "unattended vehicle" on a theft from a locked car on a driveway. That is acceptable by design: a false "possible exclusion" costs a handler two minutes, while a missed one costs much more. The team should track the false-flag rate and tune the prompt when it rises.
 - **Missing an exclusion in an endorsement.** If endorsements fail to load, code forces "coverage question". The golden set includes endorsement-driven cases specifically.
 - **Fraud bias.** A model reading narratives can react to writing style, language or postcode. The model must cite evidence for every signal, score bands are reviewed by customer segment monthly, and a person decides every referral.
+- **Sensitive personal data.** Injury details are health data, which is special category data under UK GDPR, and police reports can contain criminal offence data. Both need a specific legal condition as well as a lawful basis. Do a data protection impact assessment before the pilot, send each agent only the fields it needs, and settle the processor agreement, retention and any international transfer with the model provider first.
 - **Prompt injection in documents.** A repair estimate could carry text aimed at the model. Agents have no write tools and no ability to send messages, and their outputs are schema-checked, so the worst case is a wrong field that a handler sees with its citation.
 - **Silent drift.** A new wording or form layout lowers accuracy without errors. Handler corrections are logged per field, and a weekly report flags any field whose correction rate rises.
 

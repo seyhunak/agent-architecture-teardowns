@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered retail bank complaint handling using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design retail bank complaint handling as an agent workflow: the architecture and the API costs"
 date: 2026-11-13
 summary: Seven agents prepare retail bank complaints for human sign-off at about 16 cents of API cost each, cutting staff time from 84 to a modelled 26 minutes.
 short_title: "Bank complaint handling: agent architecture and API costs"
@@ -15,7 +15,7 @@ For a mid-sized UAE retail bank, I assume about 4,000 complaints a month: disput
 
 I designed an agent workflow that does the gathering, the first reading and the first draft. It never decides an outcome and never sends a letter. A case handler confirms every outcome, and a team leader signs every letter.
 
-The bank here is a composite: the volumes and complaint mix are typical for a UAE retail bank of this size, and every cost below is computed from Claude API list prices on 10 November 2026.
+The bank here is a composite: the volumes and complaint mix are typical for a UAE retail bank of this size, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or regulatory advice; check every requirement with your compliance team and counsel.
 
 ## the process today
 
@@ -160,7 +160,7 @@ That is about 45 cents of running cost per complaint. The $30 (about AED 110) pe
 - **A vulnerable customer handled as routine.** Code forces the complex lane on any vulnerability signal, and the classifier is tested on a seeded set of indirect signals ("since my husband passed").
 - **A deadline missed while waiting for a batch.** The clock runs in code, and complaints near their deadline skip the batch.
 - **Instructions hidden in a customer email.** Complaint text is data. No agent can write to a system, move money or send anything, so the worst case is a bad draft a person rejects.
-- **Automation bias.** Override rates per handler are monitored, and seeded test complaints with known outcomes go into the queue.
+- **Automation bias.** Override rates per handler are monitored, and seeded test complaints with known outcomes go into the queue. Tracking individual handlers is monitoring at work, so tell the team, use the figures to fix the process and not to rank people, and check the privacy and employment rules that apply first.
 
 ## how you know it works
 

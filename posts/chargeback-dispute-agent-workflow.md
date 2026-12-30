@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered chargeback dispute handling using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design chargeback dispute handling as an agent workflow: the architecture and the API costs"
 date: 2026-11-11
 summary: Handling 4,000 chargebacks a month with deterministic evidence code and four Claude agents costs about $176 a month in API fees, modelled to save around 1,400 analyst hours.
 short_title: "Chargeback disputes: agent architecture and API costs"
@@ -15,7 +15,7 @@ The merchant here is a mid-sized US e-commerce business selling physical goods t
 
 Most of the work is fetching records, which is plain code. The models read claims and email threads, weigh grey cases and write rebuttals.
 
-The merchant here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026.
+The merchant here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or compliance advice; check the current card network rules and your processor agreement.
 
 ## the process today
 
@@ -91,7 +91,7 @@ Code assembles the exhibits in the PSP's format, redacts internal notes, checks 
 
 ### human checkpoints
 
-- **Dispute analyst:** approves every fight of $250 or more, every decision under 0.75 confidence and every triage label under 0.85, and handles pre-arbitration.
+- **Dispute analyst:** approves every fight of $250 or more, every decision under 0.75 confidence and every triage label under 0.85, and handles pre-arbitration. Fights under $250 are submitted without approval. This is a deliberate exception to the rule in the [agent security playbook](https://seyhunakyurek.com/blog/agent-security-playbook) that a person approves everything that is sent: code sets the limit and checks every fact against an exhibit, and the most a wrong call can lose is one small dispute and its fees. The analyst also checks a random 5% of them, about five hours a month that the modelled minutes below leave out.
 - **Policy rules** escalate regardless of score: a customer flagged for abuse, an order over $1,000, or a case within two days of its deadline.
 
 ## the exact flow

@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered AML alert triage and investigation using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design AML alert triage and investigation as an agent workflow: the architecture and the API costs"
 date: 2026-11-11
 summary: A six-agent workflow that prepares AML alerts for analyst decision at about 6.5 cents of API cost each, cutting staff time from 60 to a modelled 17 minutes.
 short_title: "AML alert triage: agent architecture and API costs"
@@ -15,7 +15,7 @@ For a mid-sized retail and SME bank in the UAE, I assume about 6,000 alerts a mo
 
 I designed an agent workflow that gathers evidence and drafts reasoning. It never closes an alert or decides to file a suspicious transaction report (STR). A person confirms every disposition, and the MLRO makes every filing decision.
 
-The bank here is a composite: the volumes and false-positive rate are typical for a UAE retail and SME bank of this size, and every cost below is computed from Claude API list prices on 10 November 2026.
+The bank here is a composite: the volumes and false-positive rate are typical for a UAE retail and SME bank of this size, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or compliance advice; check every requirement with your MLRO and counsel.
 
 ## the process today
 
@@ -154,7 +154,7 @@ That is about 29 cents of running cost per alert. The $40 rate is my UAE assumpt
 - **Missing the network.** Three harmless-looking alerts can share one beneficial owner. Code groups linked accounts before any agent runs.
 - **Boilerplate drift.** The verifier rejects any rationale without a cited transaction, and QA reviews a sample for substance.
 - **Wrong entity in adverse media.** Common names produce false hits and false dismissals. The reviewer cannot discard a hit.
-- **Automation bias.** Override rates per analyst are monitored, and seeded test alerts with known outcomes are mixed into the queue.
+- **Automation bias.** Override rates per analyst are monitored, and seeded test alerts with known outcomes are mixed into the queue. Tracking individual analysts is monitoring at work, so tell the team, use the figures to fix the process and not to rank people, and check the privacy and employment rules that apply first.
 
 ## how you know it works
 

@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered SME credit memo preparation using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design SME credit memo preparation as an agent workflow: the architecture and the API costs"
 date: 2026-11-10
 summary: A six-agent workflow that prepares SME credit memos for committee at about $1.20 in API cost per application, cutting staff time from 13.5 hours to a modelled 2.5.
 short_title: "SME credit memos: agent architecture and API costs"
@@ -15,7 +15,7 @@ Relationship managers and credit analysts carry it. For a $250K to $5M loan, the
 
 I designed an agent workflow that prepares the file and drafts the memo. It never approves anything. The committee still makes every credit decision, and an analyst signs every memo before it goes up.
 
-The bank here is a composite: the volumes are typical for a US commercial bank of this size, and every cost below is computed from Claude API list prices on 10 November 2026.
+The bank here is a composite: the volumes are typical for a US commercial bank of this size, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal, regulatory or credit advice; check every requirement with your compliance team and counsel.
 
 ## the process today
 
@@ -181,7 +181,7 @@ Metrics:
 
 Run four weeks in shadow mode, with agents preparing files in parallel to the normal process. Go live only when the bars hold.
 
-Model risk management is the other gate. In the US, many banks treat a workflow like this as a model or model-like tool under their policy built on the Federal Reserve's SR 11-7 guidance (adopted by the OCC as Bulletin 2011-12). Whether it formally counts as a model is the bank's own call, but expect an independent validation of the design, the golden-set results, ongoing monitoring and change control for prompts and model versions. The bank's third-party risk management process will also want to review the API provider. Because the workflow prepares rather than decides, the committee's documented reasons remain the basis for any adverse action notice under the bank's existing ECOA and Regulation B process.
+Model risk management is the other gate. In the US, the Federal Reserve, OCC and FDIC replaced the older SR 11-7 guidance in April 2026 with [revised guidance, SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm). It leaves generative and agentic AI models out of its scope, but says a bank's own risk management and governance practices should still guide the controls for them. How to classify this workflow is the bank's own call. Either way, expect an independent validation of the design, the golden-set results, ongoing monitoring and change control for prompts and model versions. The bank's third-party risk management process will also want to review the API provider. Because the workflow prepares rather than decides, the committee's documented reasons remain the basis for any adverse action notice under the bank's existing ECOA and Regulation B process.
 
 ## the build plan
 

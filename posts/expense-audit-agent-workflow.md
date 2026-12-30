@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered expense report auditing using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design expense report auditing as an agent workflow: the architecture and the API costs"
 date: 2026-12-03
 summary: Auditing 3,000 employee expense reports a month with four Claude agents costs about $90 a month in API fees, modelled to save around 1,130 hours of shared-service time.
 short_title: "Expense audit: agent architecture and API costs"
@@ -15,7 +15,7 @@ The firm here is a professional services company with about 3,500 employees acro
 
 The redesign doesn't replace the line manager's approval or change the policy. It audits every report overnight, approves the clean ones, and puts the rest in front of an auditor with the evidence already laid out. The line manager's step sits upstream and is left out of both sides of the sums below.
 
-The firm here is a composite: the volumes are typical for a mid-sized European professional services firm, and every cost below is computed from Claude API list prices on 10 November 2026.
+The firm here is a composite: the volumes are typical for a mid-sized European professional services firm, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or tax advice.
 
 ## the process today
 
@@ -86,12 +86,12 @@ Approved lines are posted to the ERP with the cost centre, the project code, the
 
 ### human checkpoints
 
-- **Expense auditor:** decides every flagged report, every report over €500, and a random 5% sample of auto-approved reports. Every rejection is a person's call.
+- **Expense auditor:** decides every flagged report, every report over €500, and a random 5% sample of auto-approved reports. Every rejection is a person's call. Auto-approval under the limit is a deliberate exception to the rule in the [agent security playbook](https://seyhunakyurek.com/blog/agent-security-playbook) that a person approves every payment: the line manager has already approved the report, code sets the limit, and the sample checks the result.
 - **Expense auditor:** sends every query to an employee, after editing the draft.
 - **Internal audit:** receives case notes the auditor escalates. No agent escalates on its own.
 - **Tax team:** signs off the VAT rules per country, and reviews a monthly sample of VAT coding.
 
-Expense reports carry personal data, so GDPR applies, and a meal with a doctor or a hotel near a hospital can reveal more than the claim itself. The anomaly investigator looks at a person's behaviour over time. The EU AI Act lists systems that monitor and evaluate the behaviour of people at work as high-risk, so treat this step as possibly in scope and take counsel's view before building it. In Germany, a system that can monitor employees' behaviour or performance usually needs the works council's agreement before it goes live. That is a reason the anomaly investigator is the last thing built, and it can be left out without changing anything else.
+Expense reports carry personal data, so GDPR applies, and a meal with a doctor or a hotel near a hospital can reveal more than the claim itself. The anomaly investigator looks at a person's behaviour over time. The EU AI Act lists systems that monitor and evaluate the behaviour of people at work as high-risk, with the main duties for such systems applying from 2 December 2027 after the 2026 amendments, so treat this step as possibly in scope and take counsel's view before building it. In Germany, a system that can monitor employees' behaviour or performance usually needs the works council's agreement before it goes live. That is a reason the anomaly investigator is the last thing built, and it can be left out without changing anything else.
 
 ## the exact flow
 

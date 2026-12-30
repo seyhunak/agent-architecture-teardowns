@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered contract review against a negotiation playbook using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design contract review against a negotiation playbook as an agent workflow: the architecture and the API costs"
 date: 2026-11-19
 summary: Reviewing 400 inbound contracts a month against a negotiation playbook with four Claude agents costs about $53 a month in API fees, modelled to save around 440 legal hours.
 short_title: "Contract review: agent architecture and API costs"
@@ -153,7 +153,7 @@ The CLM licence is left out: the team already pays for it. The $90 is my assumed
 - **The wrong playbook for the governing law.** A US-law MSA and an English-law MSA need different positions on consequential loss and indemnities. The governing law clause selects the playbook; if it is missing or unusual, the contract escalates.
 - **A redline that breaks the document.** A new cap that cites a clause number that moved, or a defined term the contract doesn't define. Code checks cross-references and defined terms after every change.
 - **A DPA that looks complete but isn't.** The Article 28 checklist is a floor. Transfer mechanisms (the EU SCCs, the UK IDTA or the UK Addendum), sub-processor notice periods and audit rights follow the company's policy, and any DPA from a customer that processes special category data goes to full review.
-- **Automation bias.** A lawyer approving 180 clean NDAs a month will start to skim. Override rates per lawyer are tracked, and seeded contracts with known deviations go into the queue every week.
+- **Automation bias.** A lawyer approving 180 clean NDAs a month will start to skim. Override rates per lawyer are tracked, and seeded contracts with known deviations go into the queue every week. Tracking individual lawyers is monitoring at work, so tell the team, use the figures to fix the process and not to rank people, and check the privacy and employment rules that apply first.
 - **Instructions hidden in the contract.** Contract text is data. No agent can send, sign, approve or write to the CLM, so the worst case is a wrong draft that code or a lawyer catches.
 
 ## how you know it works

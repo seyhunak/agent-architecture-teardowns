@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered adverse event case processing using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design adverse event case processing as an agent workflow: the architecture and the API costs"
 date: 2026-11-21
 summary: Processing 1,500 adverse event cases a month with six Claude agents costs about $182 a month in API fees, modelled to save around 1,600 pharmacovigilance hours.
 short_title: "Adverse event cases: agent architecture and API costs"

@@ -15,7 +15,7 @@ The bank here is a mid-sized UAE commercial bank that issues import credits and 
 
 In this design, agents do the reading and propose discrepancies with citations. A checker decides every presentation, and a compliance officer clears every screening hit.
 
-The bank here is a composite: the volumes are typical for a mid-sized UAE trade finance operation, and every cost below is computed from Claude API list prices on 10 November 2026.
+The bank here is a composite: the volumes are typical for a mid-sized UAE trade finance operation, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or compliance advice; check every requirement against the current ICC texts and with counsel.
 
 ## the process today
 

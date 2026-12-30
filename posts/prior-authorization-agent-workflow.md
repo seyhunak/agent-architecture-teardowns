@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered prior authorization using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design prior authorization as an agent workflow: the architecture and the API costs"
 date: 2026-11-10
 summary: Preparing 3,000 prior-authorization requests a month for a specialty practice with five Claude agents costs about $330 a month in API fees, modelled to save around 1,900 staff hours.
 short_title: "Prior authorization: agent architecture and API costs"
@@ -13,9 +13,9 @@ Prior authorization is the queue that sits between a doctor ordering an MRI or a
 
 In a multi-site orthopaedics and imaging practice, that someone is a team of prior-auth coordinators. The practice I model here sends about 3,000 prior-auth requests a month: advanced imaging (MRI, CT), injections, physical therapy extensions, and surgery. Every delay shows up as a rescheduled patient or an empty scanner slot.
 
-I rebuilt the process as a multi-agent workflow. Agents check requirements, assemble evidence and submit. A clinician signs off anything clinical, and no agent decides medical necessity. That decision stays with the payer, and the clinical judgement in the request stays with the clinician.
+I redesigned the process on paper as a multi-agent workflow. Agents check requirements, assemble evidence and submit. A clinician signs off anything clinical, and no agent decides medical necessity. That decision stays with the payer, and the clinical judgement in the request stays with the clinician.
 
-The practice here is a composite: the volumes are typical for a multi-site US specialty group, and every cost below is computed from Claude API list prices on 10 November 2026.
+The practice here is a composite: the volumes are typical for a multi-site US specialty group, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal, compliance or medical advice; check every requirement with your compliance officer and counsel.
 
 ## the process today
 

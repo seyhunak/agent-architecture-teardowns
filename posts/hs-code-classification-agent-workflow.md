@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered HS code classification using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design HS code classification as an agent workflow: the architecture and the API costs"
 date: 2026-11-18
 summary: Classifying 3,000 new product lines a month with four Claude agents costs about $256 a month in API fees, modelled to save around 1,000 specialist hours.
 short_title: "HS code classification: agent architecture and API costs"
@@ -15,7 +15,7 @@ The people who carry this are classification specialists at customs brokers and 
 
 Classification is judgement over a long, structured reference text. That makes it a good fit for a model that can read notes and rulings carefully, and a bad fit for one that is allowed to decide alone.
 
-The firm here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026.
+The firm here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not customs or legal advice; check every requirement with your customs authority or a qualified adviser.
 
 ## the process today
 
@@ -164,7 +164,7 @@ The $55 is my assumed blended, fully loaded rate for classification specialists 
 - **A spec sheet that describes marketing, not the product.** "Premium leather-look" is not leather. The extractor must cite a source for every material, and an uncited composition holds the line for a client question.
 - **A BTI for a product that isn't quite the same.** The checker has to name the distinguishing feature, and a BTI issued to someone else never settles a line on its own.
 - **A code that no longer exists.** Codes change every January. Proposals are validated against the nomenclature in force, and the January re-queue catches the product master.
-- **Automation bias.** A specialist approving 600 lines a month will start to skim. Override rates per specialist are tracked, and seeded lines with known answers go into the queue every week.
+- **Automation bias.** A specialist approving 600 lines a month will start to skim. Override rates per specialist are tracked, and seeded lines with known answers go into the queue every week. Tracking individual specialists is monitoring at work, so tell the team, use the figures to fix the process and not to rank people, and check the privacy and employment rules that apply, including any works council rights, first.
 - **Instructions hidden in a spec sheet.** Document text is data. No agent can write a code, file a declaration or contact a client, so the worst case is a wrong proposal that code or a person catches.
 
 ## how you know it works

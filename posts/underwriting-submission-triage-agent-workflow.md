@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered underwriting submission triage using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design underwriting submission triage as an agent workflow: the architecture and the API costs"
 date: 2026-11-27
 summary: Triaging 1,200 commercial property submissions a month for a London MGA with five Claude agents costs about $383 a month in API fees, modelled to save around 1,500 hours.
 short_title: "Submission triage: agent architecture and API costs"
@@ -15,7 +15,7 @@ The firm here is a London managing general agent writing commercial property und
 
 The redesign doesn't price risks or bind anything. It gets every submission to an underwriter's desk the same day, clean, with a recommendation and the evidence behind it. Pricing and negotiation stay where they are and are left out of both sides of the sums below.
 
-The MGA here is a composite: the volumes are typical for a mid-sized London property MGA, and every cost below is computed from Claude API list prices on 10 November 2026.
+The MGA here is a composite: the volumes are typical for a mid-sized London property MGA, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal or regulatory advice.
 
 ## the process today
 

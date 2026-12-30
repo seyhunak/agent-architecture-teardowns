@@ -1,5 +1,5 @@
 ---
-title: "I re-engineered freight invoice audit using an autonomous agent workflow. Here is the exact architecture and the API costs."
+title: "How I would design freight invoice audit as an agent workflow: the architecture and the API costs"
 date: 2026-11-10
 summary: Auditing 25,000 carrier invoices a month with deterministic rating code and four Claude agents costs about $292 a month in API fees, modelled to save around 3,000 staff hours.
 short_title: "Freight invoice audit: agent architecture and API costs"
@@ -15,7 +15,7 @@ The firm here is a mid-sized US shipper or 3PL receiving about 25,000 carrier in
 
 Most of that is arithmetic against tables, so most of the redesign is plain code. The models only do what code cannot: read messy PDFs, interpret contract language, and write disputes.
 
-The firm here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026.
+The firm here is a composite: the volumes are typical for the segment, and every cost below is computed from Claude API list prices on 10 November 2026. This is general information, not legal advice.
 
 ## the process today
 
@@ -87,7 +87,7 @@ Accounts and cost centres come from a rules table keyed on customer, lane, busin
 
 ### human checkpoints
 
-- **Freight audit analyst:** approves disputes of $250 or more, ambiguous rulings, extractions that failed twice, and any variance over $500. They also handle carrier replies.
+- **Freight audit analyst:** approves disputes of $250 or more, ambiguous rulings, extractions that failed twice, and any variance over $500. They also handle carrier replies. Disputes under $250 go out without approval. This is a deliberate exception to the rule in the [agent security playbook](https://seyhunakyurek.com/blog/agent-security-playbook) that a person approves everything that is sent: code sets the limit and checks the amount, the loss is small, and a wrong dispute can be withdrawn. The analyst also checks a random 5% of them, about two hours a month that the modelled minutes below leave out.
 - **AP manager:** approves every payment run. No money leaves without a person releasing it, which keeps the segregation of duties most control frameworks expect, including SOX for US-listed companies.
 
 Policy rules also escalate: no rate table, a carrier on hold, or a dispute older than 150 days. For US motor carriers, federal law generally gives shippers 180 days to contest charges (49 U.S.C. 13710), so anything near that limit jumps the queue. Check your contracts and counsel for the windows on your modes.
